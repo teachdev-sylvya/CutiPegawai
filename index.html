@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aplikasi Cuti Pegawai</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tata usaha sekolah yang rapi — tenang, formal, jelas.
+   IDEA: buku agenda cuti kepegawaian: kalender dinding + kartu catatan cuti.
+   PICTURE: kalender bulan dengan tanggal merah dan nama pegawai yang cuti.
+   COLOUR and TYPE: putih, tinta gelap, teal dinas; merah tanggal merah, jingga cuti bersama. Libre Caslon + Inter.
+   LAYOUT: pita judul, tab menu, satu kolom kerja; tabel bertumpuk di ponsel. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#59626d,#9aa7ad);--line:light-dark(#dde2e5,#26363c);--soft:light-dark(#f3f6f6,#132024);--teal:light-dark(#0b5d63,#5ec0c7);--tealbg:light-dark(#e2efef,#12323a);--head:light-dark(#0b5d63,#0a3a3f);--red:light-dark(#c8102e,#ff7385);--redbg:light-dark(#fde8eb,#3d1820);--org:light-dark(#a44a06,#f5a142);--orgbg:light-dark(#fdf0dc,#3a2a12);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e4f3ea,#123322)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:6px}h3{font-size:20px;margin:22px 0 10px}
+header{background:var(--head);color:#fff;padding:18px max(5vw,16px) 0}
+.top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;max-width:1140px;margin:auto}
+header h1{font-size:clamp(28px,5vw,40px)}header .sub{opacity:.85;font-size:14px;margin-top:4px}
+.hbtn{display:flex;gap:8px;align-items:center}.saved{font-size:13px;opacity:.85}
+nav{display:flex;gap:2px;overflow-x:auto;max-width:1140px;margin:14px auto 0;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;color:#fff;opacity:.78;font:600 15px Inter,sans-serif;padding:12px 14px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer}
+nav button.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1140px;margin:auto;padding:26px max(5vw,16px) 70px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#062226)}.btn.sm{min-height:36px;padding:6px 11px;font-size:14px}
+.btn.dang{color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.ghost{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0 22px}
+.kpi div{background:var(--soft);border-radius:12px;padding:14px}.kpi b{display:block;font:700 clamp(26px,4vw,34px) 'Libre Caslon Text',serif}.kpi span{font-size:13px;color:var(--mut)}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mut)}
+.err{background:var(--redbg);color:var(--red);border-radius:12px;padding:12px 14px;font-size:15px;margin:10px 0}.err p,.wrn p{margin:3px 0}
+.wrn{background:var(--orgbg);color:var(--org);border-radius:12px;padding:12px 14px;font-size:14px;margin:10px 0}
+.okb{background:var(--okbg);color:var(--ok);border-radius:12px;padding:12px 14px;font-size:15px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;background:var(--soft)}
+.t-Disetujui{background:var(--okbg);color:var(--ok)}.t-Diajukan{background:var(--tealbg);color:var(--teal)}.t-Ditangguhkan,.t-Perubahan{background:var(--orgbg);color:var(--org)}.t-Tidak{background:var(--redbg);color:var(--red)}.t-Dibatalkan{color:var(--mut)}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--teal)}.bar i.full{background:var(--red)}
+.list{display:grid;gap:12px}.item h4{margin:0 0 2px;font-size:17px}.item .meta{color:var(--mut);font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font-size:12.5px;color:var(--mut);text-align:center;font-weight:600;padding:4px 0}
+.cal .d{min-height:74px;border-radius:10px;background:var(--soft);padding:5px 6px;font-size:13px;cursor:pointer;border:2px solid transparent;text-align:left;color:var(--ink);font-family:inherit;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.cal .d.x{visibility:hidden}.cal .d.we{background:transparent;border-color:var(--soft)}.cal .d.we .nm{color:var(--red)}
+.cal .d.LN{background:var(--redbg)}.cal .d.LN .nm{color:var(--red)}.cal .d.CB{background:var(--orgbg)}.cal .d.CB .nm{color:var(--org)}.cal .d.LK{background:var(--tealbg)}
+.cal .d.today{border-color:var(--teal)}.cal .d.sel{border-color:var(--ink)}
+.cal .nm{font-weight:700;font-size:15px}.cal .lb{font-size:11px;line-height:1.2;color:var(--mut)}
+.chip{display:block;font-size:11px;line-height:1.3;background:var(--teal);color:light-dark(#fff,#062226);border-radius:5px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:10px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.sum{position:sticky;top:12px}.big{font:700 clamp(40px,7vw,56px)/1 'Libre Caslon Text',serif;color:var(--teal)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:9;overflow:auto}
+.modal.on{display:flex}.modal .box{background:var(--bg);border-radius:16px;max-width:760px;width:100%;padding:20px}
+.modal iframe{width:100%;height:62vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:10;max-width:92vw;font-size:15px}
+#toast button{background:none;border:0;color:var(--bg);font:700 15px Inter;text-decoration:underline;cursor:pointer;min-height:36px}
+.empty{text-align:center;padding:30px 16px;border:2px dashed var(--line);border-radius:14px;color:var(--mut)}
+.scroll{overflow-x:auto}small{color:var(--mut)}
+@media(max-width:820px){.split{grid-template-columns:1fr}.sum{position:static}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr}.cal .d{min-height:54px;padding:3px}.cal .lb{display:none}.chip{font-size:10px;padding:0 2px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.login{max-width:440px;margin:6vh auto;padding:0 16px}.login h2{margin-bottom:8px}
+.who{font-size:13px;opacity:.9;margin-top:2px}
+.sync{font-size:13px;opacity:.9}.sync.bad{color:#ffd0d6;font-weight:600}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<header id="hdr"><div class="top"><div><h1>Cuti Pegawai</h1><div class="sub" id="inst">Pengajuan, pencatatan &amp; rekap cuti</div><div class="who" id="who"></div></div>
+<div class="hbtn" id="hbtn" style="flex-wrap:wrap"><span class="sync" id="saved"></span><button class="btn sm ghost" id="undoBtn" disabled>↶ Urungkan</button><button class="btn sm ghost" id="reloadBtn">⟳ Muat ulang</button><button class="btn sm ghost" id="outBtn">Keluar</button></div></div>
+<nav id="nav"></nav></header>
+<main id="main"><p class="lead">Memuat aplikasi…</p></main>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"><span id="tmsg"></span><button id="tundo">Urungkan</button></div>
+<script>
+{
+/* ====== ALAMAT API ======
+   Tempel URL Aplikasi Web Google Apps Script (berakhiran /exec) di antara tanda kutip di bawah,
+   supaya semua divisi langsung terhubung tanpa perlu mengisi apa pun. */
+const API_BAWAAN='';
+
+/* Libur nasional (LN) & cuti bersama (CB): SKB 3 Menteri 2026 (No. 1497/2/5 Tahun 2025; cuti bersama ASN: Keppres 42/2025) dan 2027 (No. 1205/3/2 Tahun 2026) */
+const DEF=[
+['2026-01-01','Tahun Baru 2026 Masehi','LN'],['2026-01-16','Isra Mikraj Nabi Muhammad SAW','LN'],['2026-02-16','Cuti bersama Tahun Baru Imlek','CB'],['2026-02-17','Tahun Baru Imlek 2577 Kongzili','LN'],
+['2026-03-18','Cuti bersama Hari Suci Nyepi','CB'],['2026-03-19','Hari Suci Nyepi (Tahun Baru Saka 1948)','LN'],['2026-03-20','Cuti bersama Idulfitri 1447 H','CB'],['2026-03-21','Idulfitri 1447 H','LN'],['2026-03-22','Idulfitri 1447 H','LN'],
+['2026-03-23','Cuti bersama Idulfitri 1447 H','CB'],['2026-03-24','Cuti bersama Idulfitri 1447 H','CB'],['2026-04-03','Wafat Yesus Kristus','LN'],['2026-04-05','Kebangkitan Yesus Kristus (Paskah)','LN'],['2026-05-01','Hari Buruh Internasional','LN'],
+['2026-05-14','Kenaikan Yesus Kristus','LN'],['2026-05-15','Cuti bersama Kenaikan Yesus Kristus','CB'],['2026-05-27','Iduladha 1447 H','LN'],['2026-05-28','Cuti bersama Iduladha 1447 H','CB'],['2026-05-31','Hari Raya Waisak 2570 BE','LN'],
+['2026-06-01','Hari Lahir Pancasila','LN'],['2026-06-16','1 Muharam Tahun Baru Islam 1448 H','LN'],['2026-08-17','Proklamasi Kemerdekaan','LN'],['2026-08-25','Maulid Nabi Muhammad SAW','LN'],['2026-12-24','Cuti bersama Kelahiran Yesus Kristus','CB'],['2026-12-25','Kelahiran Yesus Kristus','LN'],
+['2027-01-01','Tahun Baru 2027 Masehi','LN'],['2027-01-05','Isra Mikraj Nabi Muhammad SAW 1448 H','LN'],['2027-02-05','Cuti bersama Tahun Baru Imlek','CB'],['2027-02-06','Tahun Baru Imlek 2578 Kongzili','LN'],['2027-03-08','Hari Suci Nyepi (Tahun Baru Saka 1949)','LN'],
+['2027-03-09','Cuti bersama Idulfitri 1448 H','CB'],['2027-03-10','Idulfitri 1448 H','LN'],['2027-03-11','Idulfitri 1448 H','LN'],['2027-03-12','Cuti bersama Idulfitri 1448 H','CB'],['2027-03-15','Cuti bersama Idulfitri 1448 H','CB'],
+['2027-03-25','Cuti bersama Wafat Yesus Kristus','CB'],['2027-03-26','Wafat Yesus Kristus','LN'],['2027-03-28','Kebangkitan Yesus Kristus (Paskah)','LN'],['2027-05-01','Hari Buruh Internasional','LN'],['2027-05-06','Kenaikan Yesus Kristus','LN'],
+['2027-05-17','Iduladha 1448 H','LN'],['2027-05-18','Cuti bersama Iduladha 1448 H','CB'],['2027-05-19','Cuti bersama Hari Raya Waisak','CB'],['2027-05-20','Hari Raya Waisak 2571 BE','LN'],['2027-06-01','Hari Lahir Pancasila','LN'],
+['2027-06-06','1 Muharam Tahun Baru Islam 1449 H','LN'],['2027-08-15','Maulid Nabi Muhammad SAW','LN'],['2027-08-17','Proklamasi Kemerdekaan','LN'],['2027-12-24','Cuti bersama Kelahiran Yesus Kristus','CB'],['2027-12-25','Kelahiran Yesus Kristus','LN'],['2027-12-26','Isra Mikraj Nabi Muhammad SAW 1449 H','LN']];
+const JENIS={CT:'Cuti Tahunan',CB:'Cuti Besar',CS:'Cuti Sakit',CM:'Cuti Melahirkan',CAP:'Cuti Karena Alasan Penting',CLTN:'Cuti di Luar Tanggungan Negara'};
+const JK=['CT','CB','CS','CM','CAP','CLTN'];
+const BOLEH={PNS:JK,CPNS:['CT','CS','CM','CAP'],PPPK:['CT','CS','CM'],'Non-ASN':['CT','CS','CM','CAP']};
+const STAT=['Diajukan','Disetujui','Perubahan','Ditangguhkan','Tidak Disetujui','Dibatalkan'];
+const AKTIF=['Diajukan','Disetujui','Perubahan'];
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const DEFSET={kop1:'PEMERINTAH KOTA TANGERANG',kop2:'DINAS PENDIDIKAN',instansi:'SMP NEGERI 5 TANGERANG',alamat:'',kota:'Tangerang',hk:5,mulai:2026,logo:'',pej_nama:'',pej_nip:'',pej_jab:'Kepala Dinas Pendidikan Kota Tangerang'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const tgl=s=>{if(!s)return'';const d=pd(s);return d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear()};
+const TODAY=iso(new Date());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ====== Koneksi ====== */
+let SES=ls.get('cutiSesi')||{};
+try{const u=new URLSearchParams(location.search).get('api');if(u){SES.api=u;ls.set('cutiSesi',SES)}}catch(e){}
+const API=()=>API_BAWAAN||SES.api||'';
+const DEMO=()=>API()==='DEMO';
+async function api(a,p={}){
+ const q=Object.assign({a,kode:SES.kode,pin:SES.pin},p);
+ if(DEMO())return mock(q);
+ let r;try{r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q)})}catch(e){throw new Error('Tidak dapat terhubung ke server. Periksa internet atau alamat API.')}
+ let j;try{j=await r.json()}catch(e){throw new Error('Jawaban server tidak dikenali. Pastikan URL Aplikasi Web benar dan aksesnya "Siapa saja".')}
+ if(!j.ok)throw new Error(j.err||'Permintaan gagal');return j}
+
+/* ====== Mode demo (meniru server, data di perangkat ini) ====== */
+const MK={Divisi:'kode',Pegawai:'id',Cuti:'id',Libur:'t',Pengaturan:'kunci'};
+function mock(q){
+ let D=ls.get('cutiDemo');if(!D){D={Divisi:[{kode:'ADMIN',nama:'Admin Utama',pin:'123456',admin:'TRUE',atasan_nama:'',atasan_nip:'',atasan_jab:'Kepala Sekolah'},{kode:'GURU',nama:'Guru',pin:'1111',admin:'FALSE',atasan_nama:'',atasan_nip:'',atasan_jab:'Kepala Sekolah'},{kode:'TU',nama:'Tata Usaha',pin:'2222',admin:'FALSE',atasan_nama:'',atasan_nip:'',atasan_jab:'Kepala Tata Usaha'}],Pegawai:[],Cuti:[],Libur:[],Pengaturan:[]};ls.set('cutiDemo',D)}
+ const pub=d=>({kode:d.kode,nama:d.nama,admin:d.admin==='TRUE',atasan_nama:d.atasan_nama,atasan_nip:d.atasan_nip,atasan_jab:d.atasan_jab});
+ if(q.a==='divisi')return{ok:true,divisi:D.Divisi.map(d=>({kode:d.kode,nama:d.nama}))};
+ const me=D.Divisi.find(d=>d.kode===String(q.kode)&&d.pin===String(q.pin));if(!me)throw new Error('Kode divisi atau PIN salah.');const adm=me.admin==='TRUE';
+ if(q.a==='login')return{ok:true,me:pub(me)};
+ if(q.a==='load')return clone({ok:true,me:pub(me),divisi:D.Divisi.map(pub),peg:D.Pegawai.filter(p=>adm||p.divisi===me.kode),cuti:D.Cuti.filter(c=>adm||c.divisi===me.kode),libur:D.Libur,set:D.Pengaturan});
+ if(q.a==='batch'){for(const o of q.ops){const k=MK[o.ent],key=String(o.op==='put'?o.rec[k]:o.key),A=D[o.ent],i=A.findIndex(x=>String(x[k])===key),old=A[i];
+  if(o.ent==='Libur'||o.ent==='Pengaturan'){if(!adm)throw new Error('Hanya Admin Utama yang dapat mengubah kalender libur dan pengaturan sekolah.')}
+  else if(o.ent==='Divisi'){if(!adm&&key!==me.kode)throw new Error('Tidak boleh mengubah divisi lain.');if(o.op==='del'&&(!adm||key===me.kode))throw new Error('Divisi ini tidak dapat dihapus.')}
+  else if(!adm){if(old&&old.divisi!==me.kode)throw new Error('Data milik divisi lain.');if(o.op==='put'&&o.rec.divisi!==me.kode)throw new Error('Data harus milik divisi Anda.')}
+  if(o.op==='del'){if(i>=0)A.splice(i,1);continue}
+  const r=clone(o.rec);if(o.ent==='Divisi'){if(!r.pin)r.pin=old?old.pin:'';if(!r.pin)throw new Error('PIN divisi wajib diisi.');if(!adm)r.admin=old?old.admin:'FALSE';r.admin=String(r.admin).toUpperCase()==='TRUE'?'TRUE':'FALSE';if(old&&old.kode===me.kode&&adm)r.admin='TRUE'}
+  if(o.ent==='Cuti')r.oleh=me.kode;if(i>=0)A[i]=r;else A.push(r)}ls.set('cutiDemo',D);return{ok:true}}
+ throw new Error('Perintah tidak dikenal')}
+
+/* ====== Data ====== */
+let D={me:null,divisi:[],peg:[],cuti:[],lib:[],set:[]};
+const ENT={Pegawai:{arr:()=>D.peg,key:'id'},Cuti:{arr:()=>D.cuti,key:'id'},Libur:{arr:()=>D.lib,key:'t'},Divisi:{arr:()=>D.divisi,key:'kode'},Pengaturan:{arr:()=>D.set,key:'kunci'}};
+let S=clone(DEFSET);
+function derive(){S=clone(DEFSET);for(const r of D.set){try{S[r.kunci]=JSON.parse(r.nilai)}catch(e){S[r.kunci]=r.nilai}}holMap()}
+const ADM=()=>!!(D.me&&D.me.admin);
+const DIV=k=>D.divisi.find(d=>d.kode===k)||{kode:k,nama:k};
+let HOL={};
+function holMap(){const m={};for(const[t,n,k]of DEF)m[t]={n,k};for(const x of D.lib){if(x.k==='HAPUS')delete m[x.t];else m[x.t]={n:x.n,k:x.k,x:1}}HOL=m}
+let busy=0,lastErr='';
+function syncTxt(){const e=$('#saved');if(!e)return;e.className='sync'+(lastErr?' bad':'');e.textContent=lastErr?'Gagal menyimpan':busy?'Menyimpan…':(DEMO()?'Mode demo · tersimpan':'Tersimpan di server')}
+async function load(silent){const j=await api('load');const changed=JSON.stringify([j.divisi,j.peg,j.cuti,j.libur,j.set])!==JSON.stringify([D.divisi,D.peg,D.cuti,D.lib,D.set]);D={me:j.me,divisi:j.divisi,peg:j.peg,cuti:j.cuti,lib:j.libur,set:j.set};derive();return changed}
+const undoS=[];
+function localPut(ent,rec){if(ent==='Divisi')rec.admin=rec.admin===true||String(rec.admin).toUpperCase()==='TRUE';const E=ENT[ent],A=E.arr(),i=A.findIndex(x=>x[E.key]===rec[E.key]);if(i>=0)A[i]=rec;else A.push(rec)}
+function localDel(ent,k){const E=ENT[ent],A=E.arr(),i=A.findIndex(x=>x[E.key]===k);if(i>=0)A.splice(i,1)}
+let queue=Promise.resolve();
+function write(ops,msg,opt={}){
+ const inv=ops.map(o=>{const E=ENT[o.ent],k=o.op==='put'?o.rec[E.key]:o.key,old=E.arr().find(x=>x[E.key]===k);return old?{op:'put',ent:o.ent,rec:clone(old)}:{op:'del',ent:o.ent,key:k}}).reverse();
+ for(const o of ops){if(o.op==='put'){const r=clone(o.rec);if(o.ent==='Divisi')delete r.pin;localPut(o.ent,r)}else localDel(o.ent,o.key)}
+ derive();if(!opt.noUndo){undoS.push(inv);if(undoS.length>40)undoS.shift()}$('#undoBtn').disabled=!undoS.length;
+ if(!opt.noRender)render();if(msg)toast(msg,!opt.noUndo);
+ busy++;lastErr='';syncTxt();
+ queue=queue.then(()=>api('batch',{ops})).then(()=>{busy--;syncTxt()}).catch(async e=>{busy--;lastErr=e.message;syncTxt();toast('Gagal menyimpan: '+e.message);try{await load()}catch(x){}render()});
+ return queue}
+function undo(){const inv=undoS.pop();if(!inv)return;write(inv,'Perubahan terakhir dibatalkan',{noUndo:true});$('#undoBtn').disabled=!undoS.length}
+let tt;function toast(m,u){$('#tmsg').textContent=m;$('#tundo').style.display=u?'':'none';$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('#toast').style.display='none',6000)}
+$('#undoBtn').onclick=undo;$('#tundo').onclick=()=>{$('#toast').style.display='none';undo()};
+$('#reloadBtn').onclick=async()=>{try{await load();render();toast('Data terbaru dimuat')}catch(e){toast(e.message)}};
+$('#outBtn').onclick=()=>{SES.kode='';SES.pin='';ls.set('cutiSesi',SES);D={me:null,divisi:[],peg:[],cuti:[],lib:[],set:[]};undoS.length=0;start()};
+const deb={};function later(k,fn,ms=900){clearTimeout(deb[k]);deb[k]=setTimeout(fn,ms)}
+
+/* ====== Hitung hari ====== */
+const isWE=d=>{const w=d.getDay();return w===0||(+S.hk===5&&w===6)};
+const isHK=s=>!isWE(pd(s))&&!HOL[s];
+function days(a,b){const r=[];if(!a||!b||b<a)return r;const d=pd(a),e=pd(b);while(d<=e){r.push(iso(d));d.setDate(d.getDate()+1)}return r}
+const hkCount=(a,b,y)=>days(a,b).filter(s=>isHK(s)&&(!y||s.startsWith(String(y)))).length;
+function yrs(a,b){if(!a||!b)return 99;const x=pd(a),y=pd(b);let n=y.getFullYear()-x.getFullYear();if(y.getMonth()<x.getMonth()||(y.getMonth()===x.getMonth()&&y.getDate()<x.getDate()))n--;return n}
+function masaKerja(p,at){if(!p.tmt)return'-';const x=pd(p.tmt),y=pd(at||TODAY);let m=(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth();if(y.getDate()<x.getDate())m--;m=Math.max(0,m);return Math.floor(m/12)+' tahun '+(m%12)+' bulan'}
+const P=id=>D.peg.find(p=>p.id===id);
+const lamaTeks=c=>{const hk=hkCount(c.mulai,c.selesai),k=days(c.mulai,c.selesai).length;return(c.jenis==='CT'||c.jenis==='CAP')?hk+' hari kerja':k+' hari kalender'};
+
+/* ====== Hak cuti tahunan (PP 11/2017 jo. PP 17/2020; Peraturan BKN 24/2017) ====== */
+const usedCT=(pid,y,ex)=>D.cuti.filter(c=>c.pid===pid&&c.jenis==='CT'&&AKTIF.includes(c.status)&&c.id!==ex).reduce((a,c)=>a+hkCount(c.mulai,c.selesai,y),0);
+const adaCB=(pid,y,ex)=>D.cuti.some(c=>c.pid===pid&&c.jenis==='CB'&&AKTIF.includes(c.status)&&c.id!==ex&&c.mulai.slice(0,4)<=String(y)&&c.selesai.slice(0,4)>=String(y));
+const carryOK=p=>p.status==='PNS'||p.status==='CPNS';
+function hak(p,y,ex,dp=0){
+ y=+y;const m=+S.mulai;
+ let elig=true;if(p.tmt){const t=pd(p.tmt);t.setFullYear(t.getFullYear()+1);elig=iso(t)<=y+'-12-31'}
+ const cb=adaCB(p.id,y,ex);
+ const N=cb?0:(elig?12:0)+(+((p.komp||{})[y])||0);
+ let n1=0,n2=0;
+ if(carryOK(p)&&dp<8&&!cb){
+  if(y===m){const s=(p.saldo||{})[m]||{};n1=Math.min(6,+s.n1||0);n2=Math.min(6,+s.n2||0)}
+  else if(y>m){const pv=hak(p,y-1,ex,dp+1);n1=Math.min(6,pv.sisaN);
+   const un2=y-2>=m?(usedCT(p.id,y-2,ex)===0&&hak(p,y-2,ex,dp+1).N>0):(+(((p.saldo||{})[m]||{}).n1)>=6);
+   n2=(pv.used===0&&un2&&n1>=6)?6:0}}
+ const used=usedCT(p.id,y,ex);let r=used;const u2=Math.min(r,n2);r-=u2;const u1=Math.min(r,n1);r-=u1;
+ return{N,n1,n2,total:N+n1+n2,used,sisa:N+n1+n2-used,sisaN:Math.max(0,N-r),sisaN1:n1-u1,sisaN2:n2-u2,cb,elig}}
+const lainDipakai=(pid,y,j)=>D.cuti.filter(c=>c.pid===pid&&c.jenis===j&&AKTIF.includes(c.status)).reduce((a,c)=>a+days(c.mulai,c.selesai).filter(s=>s.startsWith(String(y))).length,0);
+
+function cek(f,ex){
+ const E=[],W=[];const p=P(f.pid);
+ if(!p)E.push('Pilih pegawai terlebih dahulu.');if(!f.jenis)E.push('Pilih jenis cuti.');
+ if(!f.mulai||!f.selesai)E.push('Isi tanggal mulai dan tanggal selesai.');else if(f.selesai<f.mulai)E.push('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+ if(E.length)return{E,W,hk:0,kal:0};
+ const hk=hkCount(f.mulai,f.selesai),dd=days(f.mulai,f.selesai),kal=dd.length,mk=yrs(p.tmt,f.mulai);
+ if(!(BOLEH[p.status]||[]).includes(f.jenis))E.push(`${JENIS[f.jenis]} tidak tersedia untuk pegawai berstatus ${p.status}.`);
+ if(hk===0)E.push('Semua tanggal yang dipilih jatuh pada akhir pekan, tanggal merah, atau cuti bersama — tidak perlu mengajukan cuti.');
+ const merah=dd.filter(s=>HOL[s]);if(hk&&merah.length)W.push(`${merah.length} tanggal merah/cuti bersama dalam rentang ini (${merah.map(s=>pd(s).getDate()+' '+BLN[pd(s).getMonth()].slice(0,3)).join(', ')}) tidak dihitung sebagai hari cuti.`);
+ const tb=D.cuti.find(c=>c.pid===p.id&&c.id!==ex&&AKTIF.includes(c.status)&&c.mulai<=f.selesai&&c.selesai>=f.mulai);
+ if(tb)E.push(`Bentrok dengan ${JENIS[tb.jenis]} ${tgl(tb.mulai)} – ${tgl(tb.selesai)} yang sudah tercatat.`);
+ const ys=[...new Set(dd.map(s=>s.slice(0,4)))];
+ if(f.jenis==='CT'){
+  if(p.tmt&&mk<1)E.push('Belum bekerja 1 tahun terus-menerus, sehingga belum berhak atas cuti tahunan.');
+  for(const y of ys){const need=hkCount(f.mulai,f.selesai,y);if(!need)continue;const h=hak(p,y,ex);
+   if(h.cb)E.push(`Sudah menggunakan cuti besar pada tahun ${y}, sehingga tidak berhak atas cuti tahunan tahun itu.`);
+   else if(h.sisa<=0)E.push(`Jatah cuti tahunan ${y} sudah habis (terpakai ${h.used} dari ${h.total} hari kerja). Pengajuan tidak dapat diproses.`);
+   else if(need>h.sisa)E.push(`Jatah cuti tahunan ${y} tidak cukup: diminta ${need} hari kerja, sisa ${h.sisa} hari kerja.`)}}
+ if(f.jenis==='CB'){if(mk<5)E.push('Cuti besar mensyaratkan masa kerja paling singkat 5 tahun terus-menerus.');if(kal>92)E.push('Cuti besar paling lama 3 bulan.');
+  if(ys.some(y=>usedCT(p.id,y,ex)>0))W.push('Pegawai sudah mengambil cuti tahunan di tahun yang sama. PNS yang menggunakan cuti besar tidak berhak atas cuti tahunan pada tahun bersangkutan — periksa kembali dengan bagian kepegawaian.')}
+ if(f.jenis==='CS'){if(kal>1)W.push('Cuti sakit lebih dari 1 hari wajib dilampiri surat keterangan dokter.');if(kal>548)E.push('Cuti sakit paling lama 1 tahun dan dapat diperpanjang paling lama 6 bulan.');else if(kal>365)W.push('Melebihi 1 tahun: termasuk perpanjangan cuti sakit (paling lama 6 bulan).')}
+ if(f.jenis==='CM'){if(p.jk==='L')E.push('Cuti melahirkan hanya untuk pegawai perempuan.');if(kal>92)E.push('Cuti melahirkan paling lama 3 bulan.');if(p.status!=='Non-ASN')W.push('Cuti melahirkan PNS diberikan untuk kelahiran anak pertama s.d. ketiga; anak keempat dst. menggunakan cuti besar.')}
+ if(f.jenis==='CAP'&&kal>31)E.push('Cuti karena alasan penting paling lama 1 bulan.');
+ if(f.jenis==='CLTN'){if(mk<5)E.push('Cuti di luar tanggungan negara mensyaratkan masa kerja paling singkat 5 tahun.');if(kal>1096)E.push('Cuti di luar tanggungan negara paling lama 3 tahun.')}
+ return{E,W,hk,kal}}
+
+/* ====== Tampilan ====== */
+let tab=(location.hash.slice(1)||'beranda'),calM=null,calSel=null,yr=new Date().getFullYear(),fPeg='',fStat='',fDiv='',editId=null,docCur=null;
+let draft=ls.get('cutiDraft')||{};
+const TABS=()=>[['beranda','Beranda'],['ajukan','Ajukan Cuti'],['daftar','Daftar Cuti'],['kalender','Kalender'],['rekap','Rekap'],['pegawai','Pegawai']].concat(ADM()?[['divisi','Divisi']]:[]).concat([['atur','Pengaturan']]);
+function go(t){tab=t;try{history.replaceState(null,'',location.pathname+location.search+'#'+t)}catch(e){}render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(D.me&&h&&h!==tab&&TABS().some(x=>x[0]===h)){tab=h;render()}});
+const pegNm=p=>esc(p.nama||'(tanpa nama)')+(ADM()?' — '+esc(DIV(p.divisi).nama):'');
+const pegList=()=>D.peg.filter(p=>!fDiv||p.divisi===fDiv);
+const selPeg=(v,all)=>(all?`<option value="">Semua pegawai</option>`:`<option value="">— pilih pegawai —</option>`)+pegList().map(p=>`<option value="${esc(p.id)}"${p.id===v?' selected':''}>${pegNm(p)}</option>`).join('');
+const selDiv=(id,v,all)=>`<select id="${id}">${all?'<option value="">Semua divisi</option>':''}${D.divisi.filter(d=>!d.admin||!all).map(d=>`<option value="${esc(d.kode)}"${d.kode===v?' selected':''}>${esc(d.nama)}</option>`).join('')}</select>`;
+const divFilter=()=>ADM()?`<div><label for="f_d">Divisi</label>${selDiv('f_d',fDiv,1)}</div>`:'';
+const tagS=s=>`<span class="tag t-${esc(String(s).split(' ')[0])}">${esc(s)}</span>`;
+const noPeg=()=>`<div class="empty"><p>Belum ada data pegawai${ADM()?'':' di divisi ini'}.</p><button class="btn pri" data-act="addPeg">Tambah pegawai</button></div>`;
+const cutiVis=()=>D.cuti.filter(c=>P(c.pid)&&(!fDiv||c.divisi===fDiv));
+
+function render(){
+ if(!D.me)return;
+ if(!TABS().some(x=>x[0]===tab))tab='beranda';
+ $('#nav').innerHTML=TABS().map(([k,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${n}</button>`).join('');
+ $('#inst').textContent=(S.instansi||'Cuti Pegawai')+' · Tahun '+new Date().getFullYear();
+ $('#who').textContent='Masuk sebagai: '+D.me.nama+(ADM()?' (Admin Utama — semua divisi)':' (divisi)');
+ $('#hbtn').style.display='';$('#undoBtn').disabled=!undoS.length;syncTxt();
+ $('#main').innerHTML='<section>'+({beranda:vBeranda,ajukan:vAjukan,daftar:vDaftar,kalender:vKal,rekap:vRekap,pegawai:vPeg,divisi:vDiv,atur:vAtur}[tab])()+'</section>';
+ if(tab==='ajukan')upd();
+}
+function vBeranda(){
+ const y=new Date().getFullYear();const ak=cutiVis().filter(c=>AKTIF.includes(c.status));
+ const kini=ak.filter(c=>c.mulai<=TODAY&&c.selesai>=TODAY),dtg=ak.filter(c=>c.mulai>TODAY).sort((a,b)=>a.mulai<b.mulai?-1:1).slice(0,8);
+ const habis=pegList().filter(p=>hak(p,y).sisa<=0).length,tunggu=cutiVis().filter(c=>c.status==='Diajukan').length;
+ const lib=Object.entries(HOL).filter(([t])=>t>=TODAY).sort().slice(0,5);
+ const row=c=>`<div class="card item"><h4>${esc(P(c.pid).nama)}</h4><div class="meta">${ADM()?esc(DIV(c.divisi).nama)+' · ':''}${JENIS[c.jenis]} · ${tgl(c.mulai)} – ${tgl(c.selesai)} · ${lamaTeks(c)}</div>${c.alamat?`<div class="meta">Selama cuti di: ${esc(c.alamat)}</div>`:''}<div style="margin-top:6px">${tagS(c.status)}</div></div>`;
+ return `<h2>Ringkasan cuti hari ini</h2><p class="lead">${HARI[new Date().getDay()]}, ${tgl(TODAY)}${HOL[TODAY]?' — '+esc(HOL[TODAY].n):''}</p>
+ ${ADM()?`<div class="g3" style="margin-bottom:10px">${divFilter()}</div>`:''}${D.peg.length?'':noPeg()}
+ <div class="kpi"><div><b>${kini.length}</b><span>sedang cuti hari ini</span></div><div><b>${ak.filter(c=>c.mulai>TODAY).length}</b><span>rencana cuti mendatang</span></div><div><b>${tunggu}</b><span>pengajuan menunggu keputusan</span></div><div><b>${habis}</b><span>pegawai jatah cuti tahunan ${y} habis</span></div></div>
+ <div class="split"><div><h3>Sedang cuti</h3><div class="list">${kini.map(row).join('')||'<p class="note">Tidak ada pegawai yang sedang cuti hari ini.</p>'}</div>
+ <h3>Akan cuti</h3><div class="list">${dtg.map(row).join('')||'<p class="note">Belum ada rencana cuti.</p>'}</div></div>
+ <div><h3>Tanggal merah terdekat</h3><table><tbody>${lib.map(([t,h])=>`<tr><td style="white-space:nowrap">${HARI[pd(t).getDay()]}, ${tgl(t)}</td><td>${esc(h.n)}<br><small>${h.k==='CB'?'Cuti bersama':h.k==='LN'?'Libur nasional':'Libur lokal/sekolah'}</small></td></tr>`).join('')}</tbody></table>
+ <p style="margin-top:14px"><button class="btn pri" data-tab="ajukan">+ Ajukan cuti</button></p></div></div>`}
+
+function vAjukan(){
+ if(!D.peg.length)return `<h2>Ajukan cuti</h2>`+noPeg();
+ const d=draft;const p=P(d.pid);const jen=p?BOLEH[p.status]||JK:JK;
+ return `<h2>${editId?'Ubah pengajuan cuti':'Ajukan cuti'}</h2><p class="lead">Hari kerja dihitung otomatis tanpa akhir pekan, libur nasional, dan cuti bersama. Isian tersimpan sebagai draf di perangkat ini selama diketik.</p>
+ <div class="split"><form id="fAju" class="card" autocomplete="off">
+ <label for="a_pid">Pegawai</label><select id="a_pid" name="pid">${`<option value="">— pilih pegawai —</option>`+D.peg.map(p=>`<option value="${esc(p.id)}"${p.id===d.pid?' selected':''}>${pegNm(p)}</option>`).join('')}</select>
+ <label for="a_jenis">Jenis cuti</label><select id="a_jenis" name="jenis"><option value="">— pilih jenis cuti —</option>${jen.map(j=>`<option value="${j}"${d.jenis===j?' selected':''}>${JENIS[j]}</option>`).join('')}</select>
+ <div class="g2"><div><label for="a_m">Mulai tanggal</label><input type="date" id="a_m" name="mulai" value="${esc(d.mulai||'')}"></div><div><label for="a_s">Sampai dengan</label><input type="date" id="a_s" name="selesai" value="${esc(d.selesai||'')}"></div></div>
+ <label for="a_al">Alasan cuti</label><textarea id="a_al" name="alasan" placeholder="mis. keperluan keluarga">${esc(d.alasan||'')}</textarea>
+ <label for="a_ad">Alamat selama menjalankan cuti</label><input id="a_ad" name="alamat" value="${esc(d.alamat||'')}" placeholder="Kota/alamat tujuan cuti">
+ <div class="g2"><div><label for="a_tp">Telepon</label><input id="a_tp" name="telp" inputmode="tel" value="${esc(d.telp||(p&&p.telp)||'')}"></div><div><label for="a_tg">Tanggal pengajuan</label><input type="date" id="a_tg" name="tglAju" value="${esc(d.tglAju||TODAY)}"></div></div>
+ <div class="g2"><div><label for="a_no">Nomor surat (opsional)</label><input id="a_no" name="nomor" value="${esc(d.nomor||'')}" placeholder="800.1.11.4/…"></div><div><label for="a_st">Status</label><select id="a_st" name="status">${STAT.map(s=>`<option${(d.status||'Diajukan')===s?' selected':''}>${s}</option>`).join('')}</select></div></div>
+ <div class="row" style="margin-top:16px"><button class="btn pri" id="kirim" type="submit">${editId?'Simpan perubahan':'Catat pengajuan'}</button><button class="btn" type="button" data-act="resetDraft">${editId?'Batal ubah':'Kosongkan'}</button></div></form>
+ <aside class="card sum" id="ringkas"></aside></div>`}
+function readF(){const f=$('#fAju');if(!f)return draft;return Object.fromEntries(new FormData(f).entries())}
+function upd(){
+ if(!$('#ringkas'))return;const f=readF();const p=P(f.pid);const r=cek(f,editId);let h='';const isHk=(f.jenis==='CT'||f.jenis==='CAP'||!f.jenis);
+ if(p&&f.mulai&&f.selesai&&f.selesai>=f.mulai)h+=`<div class="big">${isHk?r.hk:r.kal}</div><div>${isHk?'hari kerja':'hari kalender'} <small>(${r.hk} hari kerja · ${r.kal} hari kalender)</small></div>`;
+ else h+=`<div class="big">–</div><div class="meta">Pilih pegawai dan tanggal</div>`;
+ if(p){const y=(f.mulai||TODAY).slice(0,4),k=hak(p,y,editId);const after=f.jenis==='CT'&&!r.E.length?k.sisa-hkCount(f.mulai,f.selesai,y):null;
+  h+=`<h3>Cuti tahunan ${y} — ${esc(p.nama)}</h3><table><tbody><tr><td>Hak N-2 / N-1 / N</td><td class="n">${k.n2} / ${k.n1} / ${k.N}</td></tr><tr><td>Sudah dipakai</td><td class="n">${k.used} hari</td></tr><tr><td><b>Sisa sekarang</b></td><td class="n"><b>${k.sisa} hari</b></td></tr>${after!==null?`<tr><td>Sisa setelah cuti ini</td><td class="n">${after} hari</td></tr>`:''}</tbody></table>
+  <div class="bar" style="margin-top:8px"><i class="${k.sisa<=0?'full':''}" style="width:${k.total?Math.min(100,k.used/k.total*100):100}%"></i></div><p class="meta">Masa kerja: ${masaKerja(p,f.mulai)} · ${esc(p.status)}</p>`}
+ if(r.E.length&&(f.pid||f.mulai))h+=`<div class="err">${r.E.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+ if(r.W.length)h+=`<div class="wrn">${r.W.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+ if(!r.E.length)h+=`<div class="okb">Pengajuan memenuhi ketentuan dan siap dicatat.</div>`;
+ $('#ringkas').innerHTML=h;$('#kirim').disabled=!!r.E.length}
+function jenisOpts(){const f=readF();const p=P(f.pid);const jen=p?BOLEH[p.status]||JK:JK;const s=$('#a_jenis');const v=s.value;s.innerHTML=`<option value="">— pilih jenis cuti —</option>`+jen.map(j=>`<option value="${j}"${v===j?' selected':''}>${JENIS[j]}</option>`).join('');if(p&&!$('#a_tp').value)$('#a_tp').value=p.telp||''}
+
+function yrOpts(){const y0=new Date().getFullYear();const ys=new Set([y0-1,y0,y0+1,...D.cuti.map(c=>+String(c.mulai).slice(0,4))]);return[...ys].filter(Boolean).sort().map(y=>`<option${y==yr?' selected':''}>${y}</option>`).join('')}
+function vDaftar(){
+ const L=cutiVis().filter(c=>(!fPeg||c.pid===fPeg)&&(!fStat||c.status===fStat)&&(c.mulai.startsWith(yr)||c.selesai.startsWith(yr))).sort((a,b)=>a.mulai<b.mulai?1:-1);
+ return `<h2>Daftar pengajuan cuti</h2><p class="lead">Ubah status langsung dari daftar; setiap perubahan tersimpan ke server dan dapat diurungkan.</p>
+ <div class="g3">${divFilter()}<div><label for="f_y">Tahun</label><select id="f_y">${yrOpts()}</select></div><div><label for="f_p">Pegawai</label><select id="f_p">${selPeg(fPeg,1)}</select></div><div><label for="f_s">Status</label><select id="f_s"><option value="">Semua status</option>${STAT.map(s=>`<option${s===fStat?' selected':''}>${s}</option>`).join('')}</select></div></div>
+ <div class="list" style="margin-top:16px">${L.map(c=>{const p=P(c.pid);const fase=c.selesai<TODAY?'Sudah dijalani':c.mulai<=TODAY?'Sedang berjalan':'Akan datang';return `<div class="card item"><div class="row" style="justify-content:space-between"><h4>${esc(p.nama)}</h4><span class="tag">${fase}</span></div>
+ <div class="meta">${ADM()?esc(DIV(c.divisi).nama)+' · ':''}${JENIS[c.jenis]} · ${tgl(c.mulai)} – ${tgl(c.selesai)} · <b>${lamaTeks(c)}</b></div>
+ ${c.alasan?`<div class="meta">Alasan: ${esc(c.alasan)}</div>`:''}${c.alamat?`<div class="meta">Selama cuti di: ${esc(c.alamat)}</div>`:''}
+ <div class="row" style="margin-top:10px"><select class="stSel" data-id="${esc(c.id)}" aria-label="Status" style="width:auto;min-height:36px;padding:5px 10px">${STAT.map(s=>`<option${s===c.status?' selected':''}>${s}</option>`).join('')}</select>
+ <button class="btn sm" data-act="form" data-id="${esc(c.id)}">Formulir cuti</button><button class="btn sm" data-act="izin" data-id="${esc(c.id)}">Surat izin</button><button class="btn sm" data-act="edit" data-id="${esc(c.id)}">Ubah</button><button class="btn sm dang" data-act="delC" data-id="${esc(c.id)}">Hapus</button></div></div>`}).join('')||'<div class="empty">Belum ada pengajuan cuti pada filter ini.</div>'}</div>`}
+
+function vKal(){
+ if(!calM)calM=TODAY.slice(0,7);const[y,m]=calM.split('-').map(Number);const first=new Date(y,m-1,1),n=new Date(y,m,0).getDate();const off=(first.getDay()+6)%7;
+ const ak=cutiVis().filter(c=>AKTIF.includes(c.status));let cells='';
+ for(let i=0;i<off;i++)cells+='<div class="d x"></div>';
+ for(let d=1;d<=n;d++){const s=iso(new Date(y,m-1,d)),h=HOL[s],we=isWE(pd(s));const cs=ak.filter(c=>c.mulai<=s&&c.selesai>=s&&isHK(s));
+  cells+=`<button class="d ${h?h.k:we?'we':''}${s===TODAY?' today':''}${s===calSel?' sel':''}" data-day="${s}"><span class="nm">${d}</span>${h?`<span class="lb">${esc(h.n)}</span>`:''}${cs.slice(0,2).map(c=>`<span class="chip">${esc(P(c.pid).nama.split(' ')[0])}</span>`).join('')}${cs.length>2?`<span class="lb">+${cs.length-2} lagi</span>`:''}</button>`}
+ const det=calSel?(()=>{const h=HOL[calSel];const cs=ak.filter(c=>c.mulai<=calSel&&c.selesai>=calSel);return `<div class="card" style="margin-top:14px"><h3 style="margin-top:0">${HARI[pd(calSel).getDay()]}, ${tgl(calSel)}</h3>${h?`<p><span class="tag" style="color:${h.k==='CB'?'var(--org)':'var(--red)'}">${h.k==='CB'?'Cuti bersama':h.k==='LN'?'Libur nasional':'Libur lokal'}</span> ${esc(h.n)} — tidak perlu mengajukan cuti.</p>`:isWE(pd(calSel))?'<p>Akhir pekan — bukan hari kerja.</p>':'<p>Hari kerja.</p>'}${cs.map(c=>`<p>• <b>${esc(P(c.pid).nama)}</b> — ${JENIS[c.jenis]} (${tgl(c.mulai)} – ${tgl(c.selesai)})${c.alamat?', di '+esc(c.alamat):''}</p>`).join('')}</div>`})():'';
+ const ly=Object.entries(HOL).filter(([t])=>t.startsWith(y)).sort();
+ return `<h2>Kalender libur &amp; cuti</h2><p class="lead">Tanggal merah dan cuti bersama ${y} sesuai SKB 3 Menteri. Ketuk tanggal untuk melihat siapa yang cuti.</p>
+ ${ADM()?`<div class="g3" style="margin-bottom:10px">${divFilter()}</div>`:''}
+ <div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px"><button class="btn sm" data-act="calP" aria-label="Bulan sebelumnya">‹</button><b style="font:700 22px 'Libre Caslon Text',serif">${BLN[m-1]} ${y}</b><button class="btn sm" data-act="calN" aria-label="Bulan berikutnya">›</button></div>
+ <div class="cal">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>
+ <div class="legend"><span><i style="background:var(--redbg);border:1px solid var(--red)"></i>Libur nasional</span><span><i style="background:var(--orgbg);border:1px solid var(--org)"></i>Cuti bersama</span><span><i style="background:var(--tealbg);border:1px solid var(--teal)"></i>Libur lokal/sekolah</span><span><i style="background:var(--teal)"></i>Pegawai cuti</span></div>${det}
+ <h3>Daftar tanggal merah ${y}</h3><table class="stack"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th>${ADM()?'<th></th>':''}</tr></thead><tbody>${ly.map(([t,h])=>`<tr><td>${HARI[pd(t).getDay()]}, ${tgl(t)}</td><td>${esc(h.n)}</td><td>${h.k==='CB'?'Cuti bersama':h.k==='LN'?'Libur nasional':'Libur lokal'}</td>${ADM()?`<td><button class="btn sm dang" data-act="delLib" data-t="${t}">Hapus</button></td>`:''}</tr>`).join('')||'<tr><td colspan="4">Belum ada data libur untuk tahun ini.</td></tr>'}</tbody></table>
+ ${ADM()?`<div class="card" style="margin-top:14px"><b>Tambah libur</b> <small>(libur daerah, libur sekolah, atau tanggal baru dari SKB/Keppres — berlaku untuk semua divisi)</small><div class="g3"><div><label for="l_t">Tanggal</label><input type="date" id="l_t"></div><div><label for="l_n">Keterangan</label><input id="l_n" placeholder="mis. HUT Kota Tangerang"></div><div><label for="l_k">Jenis</label><select id="l_k"><option value="LN">Libur nasional</option><option value="CB">Cuti bersama</option><option value="LK" selected>Libur lokal/sekolah</option></select></div></div><p><button class="btn pri" data-act="addLib">Tambah ke kalender</button></p></div>
+ ${D.lib.some(x=>x.k==='HAPUS')?`<p><button class="btn sm" data-act="restLib">Pulihkan tanggal bawaan yang dihapus</button></p>`:''}`:'<p class="note">Kalender libur dikelola oleh Admin Utama.</p>'}`}
+
+function vRekap(){
+ const R=pegList().map(p=>({p,h:hak(p,yr)}));const ak=cutiVis().filter(c=>AKTIF.includes(c.status)&&(c.mulai.startsWith(yr)||c.selesai.startsWith(yr))).sort((a,b)=>a.mulai<b.mulai?-1:1);
+ const sdh=ak.filter(c=>c.selesai<TODAY),jln=ak.filter(c=>c.mulai<=TODAY&&c.selesai>=TODAY),akn=ak.filter(c=>c.mulai>TODAY);
+ const tb=(L)=>`<table class="stack"><thead><tr><th>Nama</th>${ADM()?'<th>Divisi</th>':''}<th>Jenis</th><th>Tanggal</th><th class="n">Lama</th><th>Selama cuti di</th><th>Status</th></tr></thead><tbody>${L.map(c=>`<tr><td>${esc(P(c.pid).nama)}</td>${ADM()?`<td>${esc(DIV(c.divisi).nama)}</td>`:''}<td>${JENIS[c.jenis]}</td><td>${tgl(c.mulai)} – ${tgl(c.selesai)}</td><td class="n">${lamaTeks(c)}</td><td>${esc(c.alamat||'-')}</td><td>${tagS(c.status)}</td></tr>`).join('')||'<tr><td colspan="7">Tidak ada.</td></tr>'}</tbody></table>`;
+ return `<h2>Rekap cuti tahun ${yr}</h2><p class="lead">Hak cuti tahunan dihitung menurut PP 11/2017 jo. PP 17/2020 dan Peraturan BKN 24/2017: 12 hari kerja, sisa tahun sebelumnya paling banyak 6 hari (N-1), dan bila 2 tahun berturut-turut tidak diambil total paling banyak 24 hari.</p>
+ <div class="g3">${divFilter()}<div><label for="r_y">Tahun</label><select id="r_y">${yrOpts()}</select></div><div class="row" style="align-self:flex-end"><button class="btn" data-act="cetakRekap">Cetak rekap</button><button class="btn" data-act="csv">Unduh CSV</button></div></div>
+ <h3>Jatah cuti tahunan per pegawai</h3>${R.length?`<table class="stack"><thead><tr><th>Nama</th><th class="n">N-2</th><th class="n">N-1</th><th class="n">N</th><th class="n">Terpakai</th><th class="n">Sisa</th><th>Pemakaian</th><th>Cuti lain (hari)</th></tr></thead><tbody>${R.map(({p,h})=>`<tr><td><b>${esc(p.nama)}</b><br><small>${esc(p.status)}${ADM()?' · '+esc(DIV(p.divisi).nama):''}${h.cb?' · ambil cuti besar':''}</small></td><td class="n">${h.n2}</td><td class="n">${h.n1}</td><td class="n">${h.N}</td><td class="n">${h.used}</td><td class="n"><b style="color:${h.sisa<=0?'var(--red)':'inherit'}">${h.sisa}</b>${h.sisa<=0?' <span class="tag t-Tidak">Habis</span>':''}</td><td><div class="bar"><i class="${h.sisa<=0?'full':''}" style="width:${h.total?Math.min(100,h.used/h.total*100):100}%"></i></div></td><td>${['CS','CM','CAP','CB','CLTN'].map(j=>{const v=lainDipakai(p.id,yr,j);return v?`${JENIS[j].replace('Cuti ','')}: ${v}`:''}).filter(Boolean).join('; ')||'-'}</td></tr>`).join('')}</tbody></table>`:noPeg()}
+ <h3>Sedang menjalankan cuti</h3>${tb(jln)}<h3>Akan mengambil cuti</h3>${tb(akn)}<h3>Sudah mengambil cuti</h3>${tb(sdh)}`}
+
+function vPeg(){
+ const L=pegList();
+ return `<h2>Data pegawai</h2><p class="lead">TMT dipakai untuk syarat masa kerja (cuti tahunan ≥1 tahun; cuti besar dan CLTN ≥5 tahun). Sisa cuti awal diisi sekali untuk tahun mulai pencatatan (${S.mulai}).</p>
+ <div class="row" style="margin-bottom:14px;align-items:flex-end">${ADM()?`<div style="width:220px">${divFilter()}</div>`:''}<button class="btn pri" data-act="addPeg">+ Tambah pegawai</button></div>
+ ${L.length?`<table class="stack"><thead><tr><th>Nama</th><th>NIP</th><th>Jabatan</th>${ADM()?'<th>Divisi</th>':''}<th>Status</th><th>Masa kerja</th><th></th></tr></thead><tbody>${L.map(p=>`<tr><td><b>${esc(p.nama||'(tanpa nama)')}</b><br><small>${esc(p.pangkat||'')}</small></td><td>${esc(p.nip||'-')}</td><td>${esc(p.jabatan||'-')}</td>${ADM()?`<td>${esc(DIV(p.divisi).nama)}</td>`:''}<td>${esc(p.status)}</td><td>${masaKerja(p)}</td><td><div class="row"><button class="btn sm" data-act="editPeg" data-id="${esc(p.id)}">Ubah</button><button class="btn sm dang" data-act="delPeg" data-id="${esc(p.id)}">Hapus</button></div></td></tr>`).join('')}</tbody></table>`:noPeg()}`}
+let pw=null,pwFirst=true;
+function pegModal(id){
+ const p=P(id);if(!p)return;pw=clone(p);pwFirst=true;const m=+S.mulai,y=new Date().getFullYear();
+ const f=(k,l,t='text',ex='')=>`<div><label for="p_${k}">${l}</label><input id="p_${k}" data-k="${k}" type="${t}" value="${esc(pw[k]||'')}" ${ex}></div>`;
+ $('#mbox').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Data pegawai</h3><button class="btn sm" data-act="close">Selesai</button></div><p class="meta" style="color:var(--mut)">Setiap isian langsung tersimpan ke server.</p>
+ <div class="g2">${f('nama','Nama lengkap & gelar')}${f('nip','NIP / NI PPPK','text','inputmode="numeric"')}${f('pangkat','Pangkat / golongan')}${f('jabatan','Jabatan')}
+ ${ADM()?`<div><label for="p_divisi">Divisi</label><select id="p_divisi" data-k="divisi">${D.divisi.map(d=>`<option value="${esc(d.kode)}"${pw.divisi===d.kode?' selected':''}>${esc(d.nama)}</option>`).join('')}</select></div>`:''}
+ <div><label for="p_status">Status kepegawaian</label><select id="p_status" data-k="status">${Object.keys(BOLEH).map(s=>`<option${pw.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
+ <div><label for="p_jk">Jenis kelamin</label><select id="p_jk" data-k="jk"><option value="P"${pw.jk==='P'?' selected':''}>Perempuan</option><option value="L"${pw.jk==='L'?' selected':''}>Laki-laki</option></select></div>
+ ${f('tmt','TMT mulai bekerja','date')}${f('unit','Unit kerja')}${f('telp','Telepon','tel')}</div>
+ <h3>Saldo cuti tahunan awal (tahun ${m})</h3><div class="g3"><div><label for="p_n1">Sisa tahun ${m-1} (N-1)</label><input id="p_n1" type="number" min="0" max="6" data-sal="n1" value="${((pw.saldo||{})[m]||{}).n1||0}"></div><div><label for="p_n2">Sisa tahun ${m-2} (N-2)</label><input id="p_n2" type="number" min="0" max="6" data-sal="n2" value="${((pw.saldo||{})[m]||{}).n2||0}"></div>
+ <div><label for="p_k">Tambahan hak ${y} karena tidak menerima cuti bersama</label><input id="p_k" type="number" min="0" data-komp="${y}" value="${(pw.komp||{})[y]||0}"></div></div>
+ <p class="note">N-1 dan N-2 masing-masing paling banyak 6 hari dan hanya berlaku bagi PNS/CPNS. Tahun berikutnya dihitung otomatis dari catatan cuti.</p>`;
+ $('#modal').classList.add('on');
+ $('#mbox').oninput=e=>{const t=e.target;if(t.dataset.k)pw[t.dataset.k]=t.value;if(t.dataset.sal){pw.saldo=pw.saldo||{};pw.saldo[m]=pw.saldo[m]||{};pw.saldo[m][t.dataset.sal]=Math.min(6,Math.max(0,+t.value||0))}if(t.dataset.komp){pw.komp=pw.komp||{};pw.komp[t.dataset.komp]=Math.max(0,+t.value||0)}later('peg',savePw)}}
+function savePw(){if(!pw)return;const first=pwFirst;pwFirst=false;return write([{op:'put',ent:'Pegawai',rec:clone(pw)}],null,{noUndo:!first,noRender:true})}
+
+function vDiv(){
+ return `<h2>Divisi &amp; PIN</h2><p class="lead">Setiap divisi masuk dengan kode dan PIN-nya sendiri, hanya melihat dan mencatat pegawai di divisinya. Bagikan kode + PIN ke admin masing-masing divisi.</p>
+ <table class="stack"><thead><tr><th>Kode</th><th>Nama divisi</th><th>Atasan langsung</th><th>Pegawai</th><th></th></tr></thead><tbody>${D.divisi.map(d=>`<tr><td><b>${esc(d.kode)}</b>${d.admin?' <span class="tag">Admin</span>':''}</td><td>${esc(d.nama)}</td><td>${esc(d.atasan_nama||'-')}<br><small>${esc(d.atasan_jab||'')}</small></td><td>${D.peg.filter(p=>p.divisi===d.kode).length}</td><td><div class="row"><button class="btn sm" data-act="editDiv" data-k="${esc(d.kode)}">Ubah</button>${d.kode!==D.me.kode?`<button class="btn sm dang" data-act="delDiv" data-k="${esc(d.kode)}">Hapus</button>`:''}</div></td></tr>`).join('')}</tbody></table>
+ <p style="margin-top:14px"><button class="btn pri" data-act="addDiv">+ Tambah divisi</button></p>
+ <p class="note">Contoh divisi: Guru Mapel, Tata Usaha, Kesiswaan, Sarpras. Akun Admin Utama dapat melihat semua divisi dan mengubah kalender libur serta pengaturan sekolah.</p>`}
+function divModal(k){
+ const d=k?clone(D.divisi.find(x=>x.kode===k)):{kode:'',nama:'',admin:false,atasan_nama:'',atasan_nip:'',atasan_jab:'Kepala Sekolah'};
+ $('#mbox').innerHTML=`<h3 style="margin-top:0">${k?'Ubah divisi':'Tambah divisi'}</h3><form id="fDiv"><div class="g2"><div><label for="d_kode">Kode divisi (huruf/angka, tanpa spasi)</label><input id="d_kode" name="kode" value="${esc(d.kode)}" ${k?'readonly':''} required pattern="[A-Za-z0-9_-]+"></div><div><label for="d_nama">Nama divisi</label><input id="d_nama" name="nama" value="${esc(d.nama)}" required></div>
+ <div><label for="d_pin">${k?'PIN baru (kosongkan bila tidak diganti)':'PIN'}</label><input id="d_pin" name="pin" inputmode="numeric" ${k?'':'required'} minlength="4"></div><div><label for="d_adm">Hak akses</label><select id="d_adm" name="admin"><option value="FALSE">Admin divisi</option><option value="TRUE"${d.admin?' selected':''}>Admin Utama (semua divisi)</option></select></div>
+ <div><label for="d_an">Nama atasan langsung</label><input id="d_an" name="atasan_nama" value="${esc(d.atasan_nama)}"></div><div><label for="d_ap">NIP atasan langsung</label><input id="d_ap" name="atasan_nip" value="${esc(d.atasan_nip)}" inputmode="numeric"></div><div><label for="d_aj">Jabatan atasan langsung</label><input id="d_aj" name="atasan_jab" value="${esc(d.atasan_jab)}"></div></div>
+ <div class="row" style="margin-top:16px"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" data-act="close">Batal</button></div></form>`;
+ $('#modal').classList.add('on')}
+
+function vAtur(){
+ const s=S,ro=!ADM();const me=D.divisi.find(d=>d.kode===D.me.kode)||D.me;
+ const f=(k,l)=>`<div><label for="s_${k}">${l}</label><input id="s_${k}" data-s="${k}" value="${esc(s[k]??'')}" ${ro?'readonly':''}></div>`;
+ const g=(k,l)=>`<div><label for="v_${k}">${l}</label><input id="v_${k}" data-dv="${k}" value="${esc(me[k]||'')}"></div>`;
+ return `<h2>Pengaturan</h2><p class="lead">Isian tersimpan otomatis ke server. ${ro?'Data sekolah hanya dapat diubah Admin Utama.':''}</p>
+ <div class="card"><h3 style="margin-top:0">Atasan langsung divisi ${esc(me.nama)}</h3><p class="meta" style="color:var(--mut)">Dipakai pada kolom VII formulir cuti pegawai divisi ini.</p><div class="g3">${g('atasan_nama','Nama')}${g('atasan_nip','NIP')}${g('atasan_jab','Jabatan')}</div>
+ <h3>Ganti PIN divisi</h3><div class="row" style="align-items:flex-end"><div style="width:220px"><label for="v_pin">PIN baru (min. 4 karakter)</label><input id="v_pin" inputmode="numeric"></div><button class="btn" data-act="gantiPin">Simpan PIN</button></div></div>
+ <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Kop surat &amp; sekolah</h3><div class="g2">${f('kop1','Kop baris 1')}${f('kop2','Kop baris 2')}${f('instansi','Nama satuan kerja')}${f('kota','Kota (untuk tanggal surat)')}</div>${f('alamat','Alamat, telepon, email instansi')}
+ ${ro?'':`<label for="s_logo">Logo kop (opsional, PNG/JPG)</label><input type="file" id="s_logo" accept="image/png,image/jpeg">`}${s.logo?`<p><img src="${esc(s.logo)}" alt="Logo" style="height:56px"> ${ro?'':'<button class="btn sm dang" data-act="noLogo">Hapus logo</button>'}</p>`:''}
+ <div class="g2"><div><label for="s_hk">Hari kerja per minggu</label><select id="s_hk" data-s="hk" ${ro?'disabled':''}><option value="5"${s.hk==5?' selected':''}>5 hari (Senin–Jumat)</option><option value="6"${s.hk==6?' selected':''}>6 hari (Senin–Sabtu)</option></select></div><div><label for="s_mulai">Tahun mulai pencatatan</label><input id="s_mulai" data-s="mulai" type="number" value="${esc(s.mulai)}" ${ro?'readonly':''}></div></div>
+ <h3>Pejabat yang berwenang memberikan cuti</h3><div class="g3">${f('pej_nama','Nama')}${f('pej_nip','NIP')}${f('pej_jab','Jabatan')}</div></div>
+ <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Koneksi</h3><p class="note">${DEMO()?'Mode demo: data hanya tersimpan di perangkat ini dan tidak terbagi ke divisi lain.':'Terhubung ke server Google Sheet. Semua divisi melihat data yang sama secara langsung.'}</p>${API_BAWAAN?'':`<p><button class="btn sm" data-act="gantiApi">Ganti alamat server</button></p>`}</div>
+ <p class="note" style="margin-top:14px">Dasar aturan: PP 11/2017 jo. PP 17/2020 tentang Manajemen PNS; Peraturan BKN 24/2017 tentang Tata Cara Pemberian Cuti PNS; PP 49/2018 tentang Manajemen PPPK; SKB 3 Menteri libur nasional &amp; cuti bersama 2026 dan 2027; Keppres 42/2025 (cuti bersama ASN tidak mengurangi hak cuti tahunan; ASN yang tidak mendapat cuti bersama karena jabatannya diberi tambahan hak cuti tahunan).</p>`}
+
+/* ====== Dokumen cetak ====== */
+const ttd=(o,ket)=>`<p style="margin:0">${ket}</p><br><br><br><p style="margin:0">${esc(o.nama||'……………………………')}</p><p style="margin:0">NIP. ${esc(o.nip||'……………………………')}</p>`;
+const PEJ=()=>({nama:S.pej_nama,nip:S.pej_nip,jab:S.pej_jab});
+const ATS=kode=>{const d=DIV(kode);return{nama:d.atasan_nama,nip:d.atasan_nip,jab:d.atasan_jab||'Atasan Langsung'}};
+function kop(){const s=S;return `<table style="width:100%;border-bottom:3px double #000;margin-bottom:10px"><tr>${s.logo?`<td style="width:80px;border:0;vertical-align:middle"><img src="${esc(s.logo)}" style="height:70px"></td>`:''}<td style="border:0;text-align:center"><div style="font-size:14pt">${esc(s.kop1)}</div><div style="font-size:14pt">${esc(s.kop2)}</div><div style="font-size:16pt;font-weight:bold">${esc(s.instansi)}</div><div style="font-size:10pt">${esc(s.alamat)}</div></td>${s.logo?'<td style="width:80px;border:0"></td>':''}</tr></table>`}
+function wrapDoc(title,body){return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+@page{size:215mm 330mm;margin:15mm 20mm 15mm 25mm}@page Section1{size:21.5cm 33cm;margin:1.5cm 2cm 1.5cm 2.5cm}div.Section1{page:Section1}
+body{font-family:'Times New Roman',serif;font-size:12pt;color:#000;line-height:1.15;margin:0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 5px;font-size:12pt;vertical-align:middle;line-height:1}
+th{height:0.7cm;text-align:center}.c{text-align:center}.nb td{border:0}p{margin:0}.sec{font-weight:bold}h4{text-align:center;margin:6px 0;font-size:12pt}</style></head><body><div class="Section1">${body}</div></body></html>`}
+function suratForm(c){
+ const p=P(c.pid),s=S,y=c.mulai.slice(0,4),h=hak(p,y,c.id),ck=j=>c.jenis===j?'✓':'',A=ATS(p.divisi),J=PEJ();
+ return wrapDoc('Formulir Cuti '+p.nama,`<table class="nb"><tr><td style="width:55%"></td><td>${esc(s.kota)}, ${tgl(c.tglAju||TODAY)}</td></tr><tr><td></td><td>Kepada Yth.<br>${esc(J.jab)}<br>di<br>&nbsp;&nbsp;&nbsp;&nbsp;Tempat</td></tr></table>
+ <h4>FORMULIR PERMINTAAN DAN PEMBERIAN CUTI</h4><p style="text-align:center;margin-bottom:6px">Nomor: ${esc(c.nomor||'……………………………')}</p>
+ <table><tr><td colspan="4" class="sec">I. DATA PEGAWAI</td></tr><tr><td style="width:16%">Nama</td><td style="width:36%">${esc(p.nama)}</td><td style="width:16%">NIP</td><td>${esc(p.nip)}</td></tr><tr><td>Jabatan</td><td>${esc(p.jabatan)}</td><td>Masa Kerja</td><td>${masaKerja(p,c.mulai)}</td></tr><tr><td>Unit Kerja</td><td colspan="3">${esc(p.unit||s.instansi)}</td></tr></table><br>
+ <table><tr><td colspan="4" class="sec">II. JENIS CUTI YANG DIAMBIL**</td></tr><tr><td style="width:40%">1. Cuti Tahunan</td><td class="c" style="width:10%">${ck('CT')}</td><td style="width:40%">2. Cuti Besar</td><td class="c">${ck('CB')}</td></tr><tr><td>3. Cuti Sakit</td><td class="c">${ck('CS')}</td><td>4. Cuti Melahirkan</td><td class="c">${ck('CM')}</td></tr><tr><td>5. Cuti Karena Alasan Penting</td><td class="c">${ck('CAP')}</td><td>6. Cuti di Luar Tanggungan Negara</td><td class="c">${ck('CLTN')}</td></tr></table><br>
+ <table><tr><td class="sec">III. ALASAN CUTI</td></tr><tr><td style="height:1cm">${esc(c.alasan||'')}</td></tr></table><br>
+ <table><tr><td colspan="6" class="sec">IV. LAMANYA CUTI</td></tr><tr><td style="width:10%">Selama</td><td style="width:22%">${lamaTeks(c)}</td><td style="width:14%">mulai tanggal</td><td>${tgl(c.mulai)}</td><td style="width:6%" class="c">s/d</td><td>${tgl(c.selesai)}</td></tr></table><br>
+ <table><tr><td colspan="5" class="sec">V. CATATAN CUTI***</td></tr><tr><td colspan="3">1. CUTI TAHUNAN</td><td style="width:36%">2. CUTI BESAR</td><td style="width:14%"></td></tr>
+ <tr><th style="width:12%">Tahun</th><th style="width:10%">Sisa</th><th>Keterangan</th><td>3. CUTI SAKIT</td><td></td></tr>
+ <tr><td class="c">N-2</td><td class="c">${h.sisaN2}</td><td></td><td>4. CUTI MELAHIRKAN</td><td></td></tr><tr><td class="c">N-1</td><td class="c">${h.sisaN1}</td><td></td><td>5. CUTI KARENA ALASAN PENTING</td><td></td></tr><tr><td class="c">N</td><td class="c">${h.sisaN}</td><td></td><td>6. CUTI DI LUAR TANGGUNGAN NEGARA</td><td></td></tr></table><br>
+ <table><tr><td colspan="3" class="sec">VI. ALAMAT SELAMA MENJALANKAN CUTI</td></tr><tr><td rowspan="2" style="width:55%;vertical-align:top">${esc(c.alamat||'')}</td><td style="width:12%">TELP</td><td>${esc(c.telp||p.telp||'')}</td></tr><tr><td colspan="2" class="c" style="padding:6px">${ttd({nama:p.nama,nip:p.nip},'Hormat saya,')}</td></tr></table><br>
+ ${[['VII. PERTIMBANGAN ATASAN LANGSUNG**',A],['VIII. KEPUTUSAN PEJABAT YANG BERWENANG MEMBERIKAN CUTI**',J]].map(([t,o],i)=>`<table><tr><td colspan="4" class="sec">${t}</td></tr><tr><td class="c">DISETUJUI</td><td class="c">PERUBAHAN****</td><td class="c">DITANGGUHKAN****</td><td class="c">TIDAK DISETUJUI****</td></tr><tr><td style="height:.7cm" class="c">${i===0&&c.status==='Disetujui'?'✓':''}</td><td class="c">${i===0&&c.status==='Perubahan'?'✓':''}</td><td class="c">${i===0&&c.status==='Ditangguhkan'?'✓':''}</td><td class="c">${i===0&&c.status==='Tidak Disetujui'?'✓':''}</td></tr><tr><td colspan="2" style="border-right:0"></td><td colspan="2" class="c" style="padding:6px">${ttd(o,esc(o.jab)+',')}</td></tr></table><br>`).join('')}
+ <p style="font-size:10pt">Catatan:<br>* Coret yang tidak perlu<br>** Pilih salah satu dengan memberi tanda centang (✓)<br>*** Diisi oleh pejabat yang menangani bidang kepegawaian sebelum PNS mengajukan cuti<br>**** Diberi tanda centang dan alasannya<br>N = Cuti tahun berjalan; N-1 = Sisa cuti 1 tahun sebelumnya; N-2 = Sisa cuti 2 tahun sebelumnya</p>`)}
+function suratIzin(c){
+ const p=P(c.pid),s=S,J=JENIS[c.jenis],y=c.mulai.slice(0,4),PJ=PEJ();
+ const row=(a,b)=>`<tr><td style="width:6%"></td><td style="width:30%">${a}</td><td style="width:3%">:</td><td>${esc(b||'-')}</td></tr>`;
+ return wrapDoc('Surat Izin '+J+' '+p.nama,kop()+`<h4 style="margin-top:14px;text-decoration:underline">SURAT IZIN ${J.toUpperCase()}</h4><p style="text-align:center">Nomor: ${esc(c.nomor||'……………………………')}</p><br>
+ <table class="nb"><tr><td style="width:5%;vertical-align:top">1.</td><td colspan="4" style="text-align:justify">Diberikan ${J.toLowerCase()}${c.jenis==='CT'?' untuk tahun '+y:''} kepada ${p.status==='PPPK'?'Pegawai Pemerintah dengan Perjanjian Kerja':p.status==='Non-ASN'?'pegawai':'Pegawai Negeri Sipil'}:</td></tr></table>
+ <table class="nb">${row('Nama',p.nama)}${row(p.status==='PPPK'?'NI PPPK':'NIP',p.nip)}${row('Pangkat/golongan ruang',p.pangkat)}${row('Jabatan',p.jabatan)}${row('Satuan organisasi',p.unit||s.instansi)}</table>
+ <table class="nb"><tr><td style="width:5%"></td><td style="text-align:justify">selama ${lamaTeks(c)}, terhitung mulai tanggal ${tgl(c.mulai)} sampai dengan tanggal ${tgl(c.selesai)}, dengan ketentuan sebagai berikut:</td></tr>
+ <tr><td></td><td style="text-align:justify">a. Sebelum menjalankan ${J.toLowerCase()} wajib menyerahkan pekerjaannya kepada atasan langsungnya atau pejabat lain yang ditentukan.<br>b. Setelah selesai menjalankan ${J.toLowerCase()} wajib melaporkan diri kepada atasan langsungnya dan bekerja kembali sebagaimana biasa.</td></tr>
+ <tr><td style="vertical-align:top">2.</td><td style="text-align:justify">Demikian surat izin ${J.toLowerCase()} ini dibuat untuk dapat dipergunakan sebagaimana mestinya.</td></tr></table><br>
+ <table class="nb"><tr><td style="width:55%"></td><td>${esc(s.kota)}, ${tgl(c.tglAju||TODAY)}<br>${ttd(PJ,esc(PJ.jab)+',')}</td></tr></table><br>
+ <p>Tembusan:<br>1. ${esc(ATS(p.divisi).jab)} ${esc(s.instansi)};<br>2. Yang bersangkutan;<br>3. Arsip.</p>`)}
+function rekapDoc(){
+ const ak=cutiVis().filter(c=>AKTIF.includes(c.status)&&(c.mulai.startsWith(yr)||c.selesai.startsWith(yr))).sort((a,b)=>a.mulai<b.mulai?-1:1);
+ const dn=ADM()?(fDiv?DIV(fDiv).nama:'Semua Divisi'):D.me.nama;const A=ADM()&&!fDiv?{nama:S.pej_nama,nip:S.pej_nip,jab:S.pej_jab}:ATS(ADM()?fDiv:D.me.kode);
+ return wrapDoc('Rekap Cuti '+yr,kop()+`<h4>REKAPITULASI CUTI PEGAWAI TAHUN ${yr}<br>${esc(dn.toUpperCase())}</h4><br><table><tr><th style="width:5%">No</th><th>Nama / NIP</th>${ADM()?'<th>Divisi</th>':''}<th>N-2</th><th>N-1</th><th>N</th><th>Terpakai</th><th>Sisa</th><th>Cuti lain (hari)</th></tr>${pegList().map((p,i)=>{const h=hak(p,yr);return `<tr><td class="c">${i+1}</td><td>${esc(p.nama)}<br>NIP. ${esc(p.nip||'-')}</td>${ADM()?`<td>${esc(DIV(p.divisi).nama)}</td>`:''}<td class="c">${h.n2}</td><td class="c">${h.n1}</td><td class="c">${h.N}</td><td class="c">${h.used}</td><td class="c">${h.sisa}</td><td>${['CS','CM','CAP','CB','CLTN'].map(j=>{const v=lainDipakai(p.id,yr,j);return v?JENIS[j].replace('Cuti ','')+': '+v:''}).filter(Boolean).join('; ')||'-'}</td></tr>`}).join('')}</table><br>
+ <h4>DAFTAR PELAKSANAAN CUTI</h4><table><tr><th style="width:5%">No</th><th>Nama</th><th>Jenis Cuti</th><th>Tanggal</th><th>Lama</th><th>Alamat Selama Cuti</th><th>Keterangan</th></tr>${ak.map((c,i)=>`<tr><td class="c">${i+1}</td><td>${esc(P(c.pid).nama)}</td><td>${JENIS[c.jenis]}</td><td>${tgl(c.mulai)} s.d. ${tgl(c.selesai)}</td><td class="c">${lamaTeks(c)}</td><td>${esc(c.alamat||'-')}</td><td>${c.selesai<TODAY?'Sudah dijalani':c.mulai<=TODAY?'Sedang cuti':'Rencana'} (${esc(c.status)})</td></tr>`).join('')||'<tr><td colspan="7" class="c">Tidak ada</td></tr>'}</table><br>
+ <table class="nb"><tr><td style="width:55%"></td><td>${esc(S.kota)}, ${tgl(TODAY)}<br>${ttd(A,esc(A.jab)+',')}</td></tr></table>`)}
+function showDoc(html,name){docCur={html,name};$('#mbox').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Pratinjau surat</h3><div class="row"><button class="btn pri" data-act="printDoc">Cetak</button><button class="btn" data-act="dlDoc">Unduh (.html)</button><button class="btn" data-act="close">Tutup</button></div></div><iframe id="pv" title="Pratinjau"></iframe><p class="note" style="margin-top:10px">Pilih kertas F4/Folio (215 × 330 mm) saat mencetak. File .html dapat dibuka dengan Microsoft Word bila perlu diedit.</p>`;$('#pv').srcdoc=html;$('#modal').classList.add('on')}
+function cetak(html){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Dialog cetak tidak dapat dibuka — gunakan Unduh lalu cetak dari file')}setTimeout(()=>f.remove(),60000)};f.srcdoc=html}
+function unduh(name,data,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){toast('Unduhan tidak dapat dilakukan di tampilan ini')}}
+const fname=s=>String(s).replace(/[^\w\- ]+/g,'').replace(/\s+/g,'_').slice(0,80);
+function kecilkanLogo(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const h=Math.min(160,im.height),w=Math.round(im.width*h/im.height);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok(c.toDataURL('image/png'))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+
+/* ====== Peristiwa ====== */
+document.addEventListener('click',e=>{
+ const tb=e.target.closest('[data-tab]');if(tb){go(tb.dataset.tab);return}
+ const dy=e.target.closest('[data-day]');if(dy){calSel=dy.dataset.day;render();return}
+ if(e.target.id==='modal'){closeM();return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ const A={
+  addPeg(){const dv=ADM()?(fDiv||(D.divisi.find(d=>!d.admin)||D.me).kode):D.me.kode;const p={id:uid(),divisi:dv,nama:'',nip:'',pangkat:'',jabatan:'Guru',status:'PNS',jk:'P',tmt:'',unit:'',telp:'',saldo:{},komp:{}};write([{op:'put',ent:'Pegawai',rec:p}],null,{noRender:true});tab='pegawai';render();pegModal(p.id)},
+  editPeg(){pegModal(id)},
+  delPeg(){const p=P(id);write([{op:'del',ent:'Pegawai',key:id}].concat(D.cuti.filter(c=>c.pid===id).map(c=>({op:'del',ent:'Cuti',key:c.id}))),`${p.nama||'Pegawai'} dan catatan cutinya dihapus`)},
+  close(){closeM()},
+  resetDraft(){draft={};editId=null;ls.set('cutiDraft',draft);render()},
+  edit(){const c=D.cuti.find(x=>x.id===id);editId=id;draft=clone(c);ls.set('cutiDraft',draft);go('ajukan')},
+  delC(){write([{op:'del',ent:'Cuti',key:id}],'Pengajuan cuti dihapus')},
+  form(){const c=D.cuti.find(x=>x.id===id);showDoc(suratForm(c),'Formulir_Cuti_'+fname(P(c.pid).nama)+'_'+c.mulai+'.html')},
+  izin(){const c=D.cuti.find(x=>x.id===id);showDoc(suratIzin(c),'Surat_Izin_Cuti_'+fname(P(c.pid).nama)+'_'+c.mulai+'.html')},
+  printDoc(){if(docCur)cetak(docCur.html)},
+  dlDoc(){if(docCur)unduh(docCur.name,docCur.html,'text/html')},
+  cetakRekap(){showDoc(rekapDoc(),'Rekap_Cuti_'+yr+'.html')},
+  csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=[['Nama','NIP','Divisi','Status','Jenis cuti','Mulai','Selesai','Lama','Alamat selama cuti','Status pengajuan']].concat(cutiVis().filter(c=>c.mulai.startsWith(yr)||c.selesai.startsWith(yr)).map(c=>{const p=P(c.pid);return[p.nama,p.nip,DIV(c.divisi).nama,p.status,JENIS[c.jenis],c.mulai,c.selesai,lamaTeks(c),c.alamat,c.status]}));unduh('Rekap_Cuti_'+yr+'.csv','﻿'+L.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')},
+  calP(){const[y,m]=calM.split('-').map(Number);calM=iso(new Date(y,m-2,1)).slice(0,7);render()},
+  calN(){const[y,m]=calM.split('-').map(Number);calM=iso(new Date(y,m,1)).slice(0,7);render()},
+  addLib(){const t=$('#l_t').value,n=$('#l_n').value.trim(),k=$('#l_k').value;if(!t||!n){toast('Isi tanggal dan keterangan libur');return}write([{op:'put',ent:'Libur',rec:{t,n,k}}],'Libur ditambahkan: '+tgl(t))},
+  delLib(){const t=b.dataset.t;const bawaan=DEF.some(d=>d[0]===t);write([bawaan?{op:'put',ent:'Libur',rec:{t,n:'',k:'HAPUS'}}:{op:'del',ent:'Libur',key:t}],'Tanggal libur dihapus dari kalender')},
+  restLib(){write(D.lib.filter(x=>x.k==='HAPUS').map(x=>({op:'del',ent:'Libur',key:x.t})),'Tanggal bawaan dipulihkan')},
+  noLogo(){write([{op:'put',ent:'Pengaturan',rec:{kunci:'logo',nilai:'""'}}],'Logo dihapus')},
+  addDiv(){divModal('')},editDiv(){divModal(b.dataset.k)},
+  delDiv(){const k=b.dataset.k;if(D.peg.some(p=>p.divisi===k)){toast('Pindahkan atau hapus dulu pegawai di divisi ini');return}write([{op:'del',ent:'Divisi',key:k}],'Divisi dihapus')},
+  gantiPin(){const v=$('#v_pin').value.trim();if(v.length<4){toast('PIN minimal 4 karakter');return}const me=clone(D.divisi.find(d=>d.kode===D.me.kode));me.pin=v;me.admin=me.admin?'TRUE':'FALSE';write([{op:'put',ent:'Divisi',rec:me}],null,{noUndo:true}).then(()=>{if(!lastErr){SES.pin=v;ls.set('cutiSesi',SES);toast('PIN diganti. Gunakan PIN baru saat masuk berikutnya.')}})},
+  gantiApi(){SES={};ls.set('cutiSesi',SES);start()},
+  demo(){SES={api:'DEMO'};ls.set('cutiSesi',SES);start()},
+  simpanApi(){const u=$('#api_u').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('Alamat harus URL Aplikasi Web Google Apps Script yang berakhiran /exec');return}SES={api:u};ls.set('cutiSesi',SES);start()}
+ };A[a]&&A[a]()});
+function closeM(){const wasPeg=!!pw;$('#modal').classList.remove('on');$('#mbox').oninput=null;docCur=null;if(wasPeg){clearTimeout(deb.peg);const p=P(pw.id);if(p&&JSON.stringify(p)!==JSON.stringify(pw))savePw();pw=null}render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on'))closeM()});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.closest('#fAju')){draft=readF();ls.set('cutiDraft',draft);upd()}
+ if(t.dataset.s&&ADM()){const k=t.dataset.s;const v=(k==='hk'||k==='mulai')?+t.value:t.value;later('s_'+k,()=>write([{op:'put',ent:'Pengaturan',rec:{kunci:k,nilai:JSON.stringify(v)}}],null,{noRender:true}))}
+ if(t.dataset.dv){const k=t.dataset.dv;later('dv_'+k,()=>{const me=clone(D.divisi.find(d=>d.kode===D.me.kode));me[k]=t.value;me.admin=me.admin?'TRUE':'FALSE';write([{op:'put',ent:'Divisi',rec:me}],null,{noRender:true})})}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='a_pid'){jenisOpts();draft=readF();ls.set('cutiDraft',draft);upd()}
+ if(t.dataset.s==='hk')later('rhk',render,1000);
+ if(t.classList.contains('stSel')){write([{op:'put',ent:'Cuti',rec:Object.assign(clone(D.cuti.find(x=>x.id===t.dataset.id)),{status:t.value})}],'Status diubah: '+t.value)}
+ if(t.id==='f_y'||t.id==='r_y'){yr=+t.value;render()}
+ if(t.id==='f_p'){fPeg=t.value;render()}if(t.id==='f_s'){fStat=t.value;render()}if(t.id==='f_d'){fDiv=t.value;fPeg='';render()}
+ if(t.id==='s_logo'&&t.files[0])kecilkanLogo(t.files[0]).then(u=>write([{op:'put',ent:'Pengaturan',rec:{kunci:'logo',nilai:JSON.stringify(u)}}],'Logo disimpan')).catch(()=>toast('Gambar logo tidak dapat dibaca'))});
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='fDiv'){const f=Object.fromEntries(new FormData(e.target).entries());f.kode=f.kode.trim().toUpperCase();if(!f.kode||!f.nama){toast('Isi kode dan nama divisi');return}const ada=D.divisi.find(d=>d.kode===f.kode);if(!ada&&f.pin.length<4){toast('PIN minimal 4 karakter');return}if(ada&&!e.target.querySelector('#d_kode').readOnly){toast('Kode divisi sudah dipakai');return}$('#modal').classList.remove('on');write([{op:'put',ent:'Divisi',rec:f}],ada?'Divisi diperbarui':'Divisi '+f.nama+' ditambahkan');return}
+ if(e.target.id==='fLogin'){masuk();return}
+ if(e.target.id!=='fAju')return;const f=readF();const r=cek(f,editId);if(r.E.length){upd();return}
+ const p=P(f.pid);const rec={id:editId||uid(),divisi:p.divisi,pid:f.pid,jenis:f.jenis,mulai:f.mulai,selesai:f.selesai,alasan:f.alasan.trim(),alamat:f.alamat.trim(),telp:f.telp.trim(),status:f.status,tglAju:f.tglAju||TODAY,nomor:f.nomor.trim()};
+ const was=editId;if(was)Object.assign(rec,{oleh:(D.cuti.find(x=>x.id===was)||{}).oleh||''});
+ draft={};ls.set('cutiDraft',draft);editId=null;tab='daftar';
+ write([{op:'put',ent:'Cuti',rec}],was?'Perubahan pengajuan disimpan':`${JENIS[rec.jenis]} ${p.nama} dicatat (${r.hk} hari kerja)`);try{history.replaceState(null,'',location.pathname+location.search+'#daftar')}catch(x){}window.scrollTo(0,0)});
+
+/* ====== Masuk & koneksi ====== */
+function bare(html){$('#nav').innerHTML='';$('#who').textContent='';$('#hbtn').style.display='none';$('#inst').textContent='Pengajuan, pencatatan & rekap cuti';$('#main').innerHTML=html}
+async function start(){
+ if(!API()){bare(`<div class="login"><h2>Hubungkan ke server</h2><p class="lead">Tempel alamat Aplikasi Web Google Apps Script (berakhiran <b>/exec</b>) yang sudah dipasang. Semua divisi akan memakai data yang sama dari Google Sheet tersebut.</p><label for="api_u">URL Aplikasi Web</label><input id="api_u" placeholder="https://script.google.com/macros/s/…/exec"><div class="row" style="margin-top:14px"><button class="btn pri" data-act="simpanApi">Hubungkan</button><button class="btn" data-act="demo">Coba mode demo</button></div><p class="note" style="margin-top:14px">Mode demo menyimpan data di perangkat ini saja. Untuk masuk: kode <b>ADMIN</b> PIN <b>123456</b>, atau <b>GURU</b> PIN <b>1111</b>.</p></div>`);return}
+ if(SES.kode&&SES.pin){bare('<p class="lead">Memuat data…</p>');try{await load();render();return}catch(e){if(/PIN/.test(e.message)){SES.pin='';ls.set('cutiSesi',SES)}else{bare(`<div class="login"><h2>Gagal memuat</h2><p class="err">${esc(e.message)}</p><div class="row"><button class="btn pri" onclick="location.reload()">Coba lagi</button>${API_BAWAAN?'':'<button class="btn" data-act="gantiApi">Ganti alamat server</button>'}</div></div>`);return}}}
+ bare('<p class="lead">Memuat daftar divisi…</p>');let dv=[];
+ try{dv=(await api('divisi')).divisi}catch(e){bare(`<div class="login"><h2>Server tidak terhubung</h2><p class="err">${esc(e.message)}</p><div class="row"><button class="btn pri" onclick="location.reload()">Coba lagi</button>${API_BAWAAN?'':'<button class="btn" data-act="gantiApi">Ganti alamat server</button>'}</div></div>`);return}
+ bare(`<div class="login"><h2>Masuk</h2><p class="lead">Pilih divisi dan masukkan PIN dari Admin Utama.${DEMO()?' (Mode demo)':''}</p><form id="fLogin" class="card"><label for="lg_k">Divisi</label><select id="lg_k">${dv.map(d=>`<option value="${esc(d.kode)}"${d.kode===SES.kode?' selected':''}>${esc(d.nama)} (${esc(d.kode)})</option>`).join('')}</select><label for="lg_p">PIN</label><input id="lg_p" type="password" inputmode="numeric" autocomplete="current-password"><p id="lg_e"></p><button class="btn pri" type="submit" style="width:100%;margin-top:6px">Masuk</button></form>${API_BAWAAN?'':`<p style="margin-top:12px"><button class="btn sm" data-act="gantiApi">Ganti alamat server</button></p>`}</div>`)}
+async function masuk(){const k=$('#lg_k').value,p=$('#lg_p').value.trim();SES.kode=k;SES.pin=p;try{await api('login');ls.set('cutiSesi',SES);$('#lg_e').innerHTML='';bare('<p class="lead">Memuat data…</p>');await load();tab='beranda';render()}catch(e){SES.pin='';$('#lg_e').innerHTML=`<span class="err" style="display:block">${esc(e.message)}</span>`}}
+setInterval(async()=>{if(!D.me||document.hidden||busy||$('#modal').classList.contains('on'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;try{if(await load())render()}catch(e){}},90000);
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&D.me&&!busy&&!$('#modal').classList.contains('on')){try{if(await load()){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}}catch(e){}}});
+start();
+}
+</script>
+</body></html>
