@@ -67,6 +67,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.g2,.g3{grid-template-columns:1fr}.cal .d{min-height:54px;padding:3px}.cal .lb{display:none}.chip{font-size:10px;padding:0 2px}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.ver{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:8px}.vchk{display:inline-flex;gap:7px;align-items:center;font-weight:500;font-size:15px;margin:0;min-height:40px;cursor:pointer}.vchk input{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--teal)}.vchk small{color:var(--mut)}
 .login{max-width:440px;margin:6vh auto;padding:0 16px}.login h2{margin-bottom:8px}
 .who{font-size:13px;opacity:.9;margin-top:2px}
 .sync{font-size:13px;opacity:.9}.sync.bad{color:#ffd0d6;font-weight:600}
@@ -103,6 +104,9 @@ const JK=['CT','CB','CS','CM','CAP','CLTN'];
 const BOLEH={PNS:JK,CPNS:['CT','CS','CM','CAP'],PPPK:['CT','CS','CM'],'Non-ASN':['CT','CS','CM','CAP']};
 const STAT=['Diajukan','Disetujui','Perubahan','Ditangguhkan','Tidak Disetujui','Dibatalkan'];
 const AKTIF=['Diajukan','Disetujui','Perubahan'];
+const VER=[['kepsek','Kepsek','Kepala Sekolah'],['kasie','Kasie','Kepala Seksi'],['kabid','Kabid','Kepala Bidang'],['sekdis','Sekdis','Sekretaris Dinas']];
+const verN=c=>VER.filter(([k])=>(c.verif||{})[k]).length;
+const verTeks=c=>verN(c)?VER.filter(([k])=>(c.verif||{})[k]).map(v=>v[1]).join(', '):'Belum';
 const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const DEFSET={kop1:'PEMERINTAH KOTA TANGERANG',kop2:'DINAS PENDIDIKAN',instansi:'SMP NEGERI 5 TANGERANG',alamat:'',kota:'Tangerang',hk:5,mulai:2026,logo:'',pej_nama:'',pej_nip:'',pej_jab:'Kepala Dinas Pendidikan Kota Tangerang'};
@@ -139,11 +143,11 @@ function mock(q){
  if(q.a==='load')return clone({ok:true,me:pub(me),divisi:D.Divisi.map(pub),peg:D.Pegawai.filter(p=>adm||p.divisi===me.kode),cuti:D.Cuti.filter(c=>adm||c.divisi===me.kode),libur:D.Libur,set:D.Pengaturan});
  if(q.a==='batch'){for(const o of q.ops){const k=MK[o.ent],key=String(o.op==='put'?o.rec[k]:o.key),A=D[o.ent],i=A.findIndex(x=>String(x[k])===key),old=A[i];
   if(o.ent==='Libur'||o.ent==='Pengaturan'){if(!adm)throw new Error('Hanya Admin Utama yang dapat mengubah kalender libur dan pengaturan sekolah.')}
-  else if(o.ent==='Divisi'){if(!adm&&key!==me.kode)throw new Error('Tidak boleh mengubah divisi lain.');if(o.op==='del'&&(!adm||key===me.kode))throw new Error('Divisi ini tidak dapat dihapus.')}
+  else if(o.ent==='Divisi'){if(!adm&&key!==me.kode)throw new Error('Tidak boleh mengubah divisi lain.');if(o.op==='del'&&(!adm||key===me.kode||key==='ADMIN'))throw new Error('Divisi/akun ini tidak dapat dihapus.')}
   else if(!adm){if(old&&old.divisi!==me.kode)throw new Error('Data milik divisi lain.');if(o.op==='put'&&o.rec.divisi!==me.kode)throw new Error('Data harus milik divisi Anda.')}
   if(o.op==='del'){if(i>=0)A.splice(i,1);continue}
-  const r=clone(o.rec);if(o.ent==='Divisi'){if(!r.pin)r.pin=old?old.pin:'';if(!r.pin)throw new Error('PIN divisi wajib diisi.');if(!adm)r.admin=old?old.admin:'FALSE';r.admin=String(r.admin).toUpperCase()==='TRUE'?'TRUE':'FALSE';if(old&&old.kode===me.kode&&adm)r.admin='TRUE'}
-  if(o.ent==='Cuti')r.oleh=me.kode;if(i>=0)A[i]=r;else A.push(r)}ls.set('cutiDemo',D);return{ok:true}}
+  const r=clone(o.rec);if(o.ent==='Divisi'){if(!r.pin)r.pin=old?old.pin:'';if(!r.pin)throw new Error('PIN divisi wajib diisi.');if(!adm)r.admin=old?old.admin:'FALSE';r.admin=String(r.admin).toUpperCase()==='TRUE'?'TRUE':'FALSE';if(old&&old.kode===me.kode&&adm)r.admin='TRUE';if(key==='ADMIN'&&me.kode!=='ADMIN'){r.admin='TRUE';r.pin=old?old.pin:r.pin}}
+  if(o.ent==='Cuti'){r.oleh=old&&old.oleh?old.oleh:me.kode;if(!adm)r.verif=old?old.verif:{}}if(i>=0)A[i]=r;else A.push(r)}ls.set('cutiDemo',D);return{ok:true}}
  throw new Error('Perintah tidak dikenal')}
 
 /* ====== Data ====== */
@@ -233,9 +237,9 @@ function cek(f,ex){
  return{E,W,hk,kal}}
 
 /* ====== Tampilan ====== */
-let tab=(location.hash.slice(1)||'beranda'),calM=null,calSel=null,yr=new Date().getFullYear(),fPeg='',fStat='',fDiv='',editId=null,docCur=null;
+let fVer='',tab=(location.hash.slice(1)||'beranda'),calM=null,calSel=null,yr=new Date().getFullYear(),fPeg='',fStat='',fDiv='',editId=null,docCur=null;
 let draft=ls.get('cutiDraft')||{};
-const TABS=()=>[['beranda','Beranda'],['ajukan','Ajukan Cuti'],['daftar','Daftar Cuti'],['kalender','Kalender'],['rekap','Rekap'],['pegawai','Pegawai']].concat(ADM()?[['divisi','Divisi']]:[]).concat([['atur','Pengaturan']]);
+const TABS=()=>[['beranda','Beranda'],['ajukan','Ajukan Cuti'],['daftar','Daftar Cuti'],['kalender','Kalender'],['rekap','Rekap'],['pegawai','Pegawai']].concat(ADM()?[['divisi','Divisi & Akun']]:[]).concat([['atur','Pengaturan']]);
 function go(t){tab=t;try{history.replaceState(null,'',location.pathname+location.search+'#'+t)}catch(e){}render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(D.me&&h&&h!==tab&&TABS().some(x=>x[0]===h)){tab=h;render()}});
 const pegNm=p=>esc(p.nama||'(tanpa nama)')+(ADM()?' — '+esc(DIV(p.divisi).nama):'');
@@ -266,6 +270,7 @@ function vBeranda(){
  return `<h2>Ringkasan cuti hari ini</h2><p class="lead">${HARI[new Date().getDay()]}, ${tgl(TODAY)}${HOL[TODAY]?' — '+esc(HOL[TODAY].n):''}</p>
  ${ADM()?`<div class="g3" style="margin-bottom:10px">${divFilter()}</div>`:''}${D.peg.length?'':noPeg()}
  <div class="kpi"><div><b>${kini.length}</b><span>sedang cuti hari ini</span></div><div><b>${ak.filter(c=>c.mulai>TODAY).length}</b><span>rencana cuti mendatang</span></div><div><b>${tunggu}</b><span>pengajuan menunggu keputusan</span></div><div><b>${habis}</b><span>pegawai jatah cuti tahunan ${y} habis</span></div></div>
+ ${ADM()?(()=>{const b=cutiVis().filter(c=>AKTIF.includes(c.status)&&verN(c)<4).length;return b?`<p class="note" style="margin:-8px 0 18px">${b} pengajuan aktif belum lengkap verifikasinya (Kepsek/Kasie/Kabid/Sekdis). <button class="btn sm" data-act="lihatBelumVer">Lihat</button></p>`:''})():''}
  <div class="split"><div><h3>Sedang cuti</h3><div class="list">${kini.map(row).join('')||'<p class="note">Tidak ada pegawai yang sedang cuti hari ini.</p>'}</div>
  <h3>Akan cuti</h3><div class="list">${dtg.map(row).join('')||'<p class="note">Belum ada rencana cuti.</p>'}</div></div>
  <div><h3>Tanggal merah terdekat</h3><table><tbody>${lib.map(([t,h])=>`<tr><td style="white-space:nowrap">${HARI[pd(t).getDay()]}, ${tgl(t)}</td><td>${esc(h.n)}<br><small>${h.k==='CB'?'Cuti bersama':h.k==='LN'?'Libur nasional':'Libur lokal/sekolah'}</small></td></tr>`).join('')}</tbody></table>
@@ -301,12 +306,13 @@ function jenisOpts(){const f=readF();const p=P(f.pid);const jen=p?BOLEH[p.status
 
 function yrOpts(){const y0=new Date().getFullYear();const ys=new Set([y0-1,y0,y0+1,...D.cuti.map(c=>+String(c.mulai).slice(0,4))]);return[...ys].filter(Boolean).sort().map(y=>`<option${y==yr?' selected':''}>${y}</option>`).join('')}
 function vDaftar(){
- const L=cutiVis().filter(c=>(!fPeg||c.pid===fPeg)&&(!fStat||c.status===fStat)&&(c.mulai.startsWith(yr)||c.selesai.startsWith(yr))).sort((a,b)=>a.mulai<b.mulai?1:-1);
- return `<h2>Daftar pengajuan cuti</h2><p class="lead">Ubah status langsung dari daftar; setiap perubahan tersimpan ke server dan dapat diurungkan.</p>
- <div class="g3">${divFilter()}<div><label for="f_y">Tahun</label><select id="f_y">${yrOpts()}</select></div><div><label for="f_p">Pegawai</label><select id="f_p">${selPeg(fPeg,1)}</select></div><div><label for="f_s">Status</label><select id="f_s"><option value="">Semua status</option>${STAT.map(s=>`<option${s===fStat?' selected':''}>${s}</option>`).join('')}</select></div></div>
+ const L=cutiVis().filter(c=>(!fPeg||c.pid===fPeg)&&(!fStat||c.status===fStat)&&(!fVer||(fVer==='ok'?verN(c)===4:verN(c)<4))&&(c.mulai.startsWith(yr)||c.selesai.startsWith(yr))).sort((a,b)=>a.mulai<b.mulai?1:-1);
+ return `<h2>Daftar pengajuan cuti</h2><p class="lead">Ubah status dan centang verifikasi (Kepsek, Kasie, Kabid, Sekdis) langsung dari daftar; setiap perubahan tersimpan ke server dan dapat diurungkan.${ADM()?'':' Centang verifikasi diisi oleh admin.'}</p>
+ <div class="g3">${divFilter()}<div><label for="f_y">Tahun</label><select id="f_y">${yrOpts()}</select></div><div><label for="f_p">Pegawai</label><select id="f_p">${selPeg(fPeg,1)}</select></div><div><label for="f_s">Status</label><select id="f_s"><option value="">Semua status</option>${STAT.map(s=>`<option${s===fStat?' selected':''}>${s}</option>`).join('')}</select></div><div><label for="f_v">Verifikasi</label><select id="f_v"><option value="">Semua</option><option value="belum"${fVer==='belum'?' selected':''}>Belum lengkap</option><option value="ok"${fVer==='ok'?' selected':''}>Lengkap (4/4)</option></select></div></div>
  <div class="list" style="margin-top:16px">${L.map(c=>{const p=P(c.pid);const fase=c.selesai<TODAY?'Sudah dijalani':c.mulai<=TODAY?'Sedang berjalan':'Akan datang';return `<div class="card item"><div class="row" style="justify-content:space-between"><h4>${esc(p.nama)}</h4><span class="tag">${fase}</span></div>
  <div class="meta">${ADM()?esc(DIV(c.divisi).nama)+' · ':''}${JENIS[c.jenis]} · ${tgl(c.mulai)} – ${tgl(c.selesai)} · <b>${lamaTeks(c)}</b></div>
- ${c.alasan?`<div class="meta">Alasan: ${esc(c.alasan)}</div>`:''}${c.alamat?`<div class="meta">Selama cuti di: ${esc(c.alamat)}</div>`:''}
+ ${c.alasan?`<div class="meta">Alasan: ${esc(c.alasan)}</div>`:''}${c.alamat?`<div class="meta">Selama cuti di: ${esc(c.alamat)}</div>`:''}${ADM()&&c.oleh?`<div class="meta">Dicatat oleh: ${esc(DIV(c.oleh).nama)}</div>`:''}
+ <div class="ver"><span class="meta">Verifikasi ${verN(c)}/4:</span>${VER.map(([k,l,full])=>{const v=(c.verif||{})[k];return `<label class="vchk" title="${full}"><input type="checkbox" data-ver="${k}" data-id="${esc(c.id)}"${v?' checked':''}${ADM()?'':' disabled'}> ${l}${v&&v.t?` <small>${pd(v.t).getDate()}/${pd(v.t).getMonth()+1}</small>`:''}</label>`}).join('')}</div>
  <div class="row" style="margin-top:10px"><select class="stSel" data-id="${esc(c.id)}" aria-label="Status" style="width:auto;min-height:36px;padding:5px 10px">${STAT.map(s=>`<option${s===c.status?' selected':''}>${s}</option>`).join('')}</select>
  <button class="btn sm" data-act="form" data-id="${esc(c.id)}">Formulir cuti</button><button class="btn sm" data-act="izin" data-id="${esc(c.id)}">Surat izin</button><button class="btn sm" data-act="edit" data-id="${esc(c.id)}">Ubah</button><button class="btn sm dang" data-act="delC" data-id="${esc(c.id)}">Hapus</button></div></div>`}).join('')||'<div class="empty">Belum ada pengajuan cuti pada filter ini.</div>'}</div>`}
 
@@ -347,7 +353,7 @@ function pegModal(id){
  const f=(k,l,t='text',ex='')=>`<div><label for="p_${k}">${l}</label><input id="p_${k}" data-k="${k}" type="${t}" value="${esc(pw[k]||'')}" ${ex}></div>`;
  $('#mbox').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Data pegawai</h3><button class="btn sm" data-act="close">Selesai</button></div><p class="meta" style="color:var(--mut)">Setiap isian langsung tersimpan ke server.</p>
  <div class="g2">${f('nama','Nama lengkap & gelar')}${f('nip','NIP / NI PPPK','text','inputmode="numeric"')}${f('pangkat','Pangkat / golongan')}${f('jabatan','Jabatan')}
- ${ADM()?`<div><label for="p_divisi">Divisi</label><select id="p_divisi" data-k="divisi">${D.divisi.map(d=>`<option value="${esc(d.kode)}"${pw.divisi===d.kode?' selected':''}>${esc(d.nama)}</option>`).join('')}</select></div>`:''}
+ ${ADM()?`<div><label for="p_divisi">Divisi</label><select id="p_divisi" data-k="divisi">${D.divisi.filter(d=>!d.admin||d.kode===pw.divisi).map(d=>`<option value="${esc(d.kode)}"${pw.divisi===d.kode?' selected':''}>${esc(d.nama)}</option>`).join('')}</select></div>`:''}
  <div><label for="p_status">Status kepegawaian</label><select id="p_status" data-k="status">${Object.keys(BOLEH).map(s=>`<option${pw.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
  <div><label for="p_jk">Jenis kelamin</label><select id="p_jk" data-k="jk"><option value="P"${pw.jk==='P'?' selected':''}>Perempuan</option><option value="L"${pw.jk==='L'?' selected':''}>Laki-laki</option></select></div>
  ${f('tmt','TMT mulai bekerja','date')}${f('unit','Unit kerja')}${f('telp','Telepon','tel')}</div>
@@ -359,14 +365,14 @@ function pegModal(id){
 function savePw(){if(!pw)return;const first=pwFirst;pwFirst=false;return write([{op:'put',ent:'Pegawai',rec:clone(pw)}],null,{noUndo:!first,noRender:true})}
 
 function vDiv(){
- return `<h2>Divisi &amp; PIN</h2><p class="lead">Setiap divisi masuk dengan kode dan PIN-nya sendiri, hanya melihat dan mencatat pegawai di divisinya. Bagikan kode + PIN ke admin masing-masing divisi.</p>
- <table class="stack"><thead><tr><th>Kode</th><th>Nama divisi</th><th>Atasan langsung</th><th>Pegawai</th><th></th></tr></thead><tbody>${D.divisi.map(d=>`<tr><td><b>${esc(d.kode)}</b>${d.admin?' <span class="tag">Admin</span>':''}</td><td>${esc(d.nama)}</td><td>${esc(d.atasan_nama||'-')}<br><small>${esc(d.atasan_jab||'')}</small></td><td>${D.peg.filter(p=>p.divisi===d.kode).length}</td><td><div class="row"><button class="btn sm" data-act="editDiv" data-k="${esc(d.kode)}">Ubah</button>${d.kode!==D.me.kode?`<button class="btn sm dang" data-act="delDiv" data-k="${esc(d.kode)}">Hapus</button>`:''}</div></td></tr>`).join('')}</tbody></table>
+ return `<h2>Divisi &amp; akun</h2><p class="lead">Setiap divisi masuk dengan kode dan PIN-nya sendiri, hanya melihat dan mencatat pegawai di divisinya. Untuk petugas yang mengelola semua divisi (misalnya admin TU), buat akun tersendiri dengan hak akses <b>Admin Utama</b> — jangan berbagi akun ADMIN, supaya setiap catatan dan verifikasi jelas siapa yang mengisi.</p>
+ <table class="stack"><thead><tr><th>Kode</th><th>Nama divisi</th><th>Atasan langsung</th><th>Pegawai</th><th></th></tr></thead><tbody>${D.divisi.map(d=>`<tr><td><b>${esc(d.kode)}</b>${d.admin?' <span class="tag">Admin</span>':''}</td><td>${esc(d.nama)}</td><td>${esc(d.atasan_nama||'-')}<br><small>${esc(d.atasan_jab||'')}</small></td><td>${D.peg.filter(p=>p.divisi===d.kode).length}</td><td><div class="row"><button class="btn sm" data-act="editDiv" data-k="${esc(d.kode)}">Ubah</button>${d.kode!==D.me.kode&&d.kode!=='ADMIN'?`<button class="btn sm dang" data-act="delDiv" data-k="${esc(d.kode)}">Hapus</button>`:''}</div></td></tr>`).join('')}</tbody></table>
  <p style="margin-top:14px"><button class="btn pri" data-act="addDiv">+ Tambah divisi</button></p>
- <p class="note">Contoh divisi: Guru Mapel, Tata Usaha, Kesiswaan, Sarpras. Akun Admin Utama dapat melihat semua divisi dan mengubah kalender libur serta pengaturan sekolah.</p>`}
+ <p class="note">Contoh divisi: Guru, Tata Usaha, Kesiswaan. Contoh akun pengelola: kode ADMTU, nama "Admin TU", hak akses Admin Utama. Akun Admin Utama dapat melihat semua divisi, mencentang verifikasi, serta mengubah kalender libur dan pengaturan sekolah. Akun ADMIN milik Ibu tidak dapat dihapus atau diturunkan haknya oleh admin lain.</p>`}
 function divModal(k){
  const d=k?clone(D.divisi.find(x=>x.kode===k)):{kode:'',nama:'',admin:false,atasan_nama:'',atasan_nip:'',atasan_jab:'Kepala Sekolah'};
  $('#mbox').innerHTML=`<h3 style="margin-top:0">${k?'Ubah divisi':'Tambah divisi'}</h3><form id="fDiv"><div class="g2"><div><label for="d_kode">Kode divisi (huruf/angka, tanpa spasi)</label><input id="d_kode" name="kode" value="${esc(d.kode)}" ${k?'readonly':''} required pattern="[A-Za-z0-9_-]+"></div><div><label for="d_nama">Nama divisi</label><input id="d_nama" name="nama" value="${esc(d.nama)}" required></div>
- <div><label for="d_pin">${k?'PIN baru (kosongkan bila tidak diganti)':'PIN'}</label><input id="d_pin" name="pin" inputmode="numeric" ${k?'':'required'} minlength="4"></div><div><label for="d_adm">Hak akses</label><select id="d_adm" name="admin"><option value="FALSE">Admin divisi</option><option value="TRUE"${d.admin?' selected':''}>Admin Utama (semua divisi)</option></select></div>
+ <div><label for="d_pin">${k?'PIN baru (kosongkan bila tidak diganti)':'PIN'}</label><input id="d_pin" name="pin" inputmode="numeric" ${k?'':'required'} minlength="4"></div><div><label for="d_adm">Hak akses</label><select id="d_adm" name="admin"><option value="FALSE">Admin divisi</option><option value="TRUE"${d.admin?' selected':''}>Admin Utama (kelola semua divisi, verifikasi)</option></select></div>
  <div><label for="d_an">Nama atasan langsung</label><input id="d_an" name="atasan_nama" value="${esc(d.atasan_nama)}"></div><div><label for="d_ap">NIP atasan langsung</label><input id="d_ap" name="atasan_nip" value="${esc(d.atasan_nip)}" inputmode="numeric"></div><div><label for="d_aj">Jabatan atasan langsung</label><input id="d_aj" name="atasan_jab" value="${esc(d.atasan_jab)}"></div></div>
  <div class="row" style="margin-top:16px"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" data-act="close">Batal</button></div></form>`;
  $('#modal').classList.add('on')}
@@ -410,7 +416,7 @@ function impModal(list){
  const nb=s=>/KEPENDIDIKAN/i.test(s)?['TU','Tenaga Kependidikan']:/PENDIDIK/i.test(s)?['GURU','Tenaga Pendidik']:['PEGAWAI','Pegawai'];
  const guess=s=>{const re=/KEPENDIDIKAN/i.test(s)?/^TU$|KEPENDIDIKAN|TATA USAHA/i:/GURU|PENDIDIK$/i;const d=D.divisi.find(d=>!d.admin&&(re.test(d.kode)||re.test(d.nama)));return d?d.kode:'__new'};
  const ada=list.filter(x=>D.peg.some(p=>dig(p.nip)===dig(x.nip))).length;
- $('#mbox').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Impor dari DUK</h3><button class="btn sm" data-act="close">Batal</button></div><p>${list.length} pegawai terbaca${ada?` — ${ada} sudah ada (NIP sama) dan datanya akan diperbarui`:''}.</p><form id="fImp">${sek.map((s,i)=>{const g=guess(s),[k,n]=nb(s);return `<div class="card" style="margin-bottom:10px"><b>${esc(s)}</b> · ${list.filter(x=>x.sek===s).length} orang<label for="im_d${i}">Masukkan ke divisi</label><select id="im_d${i}" name="d${i}" data-imsek="${i}">${D.divisi.map(d=>`<option value="${esc(d.kode)}"${d.kode===g?' selected':''}>${esc(d.nama)} (${esc(d.kode)})</option>`).join('')}<option value="__new"${g==='__new'?' selected':''}>+ Buat divisi baru</option></select><div class="g3" id="im_n${i}" style="${g==='__new'?'':'display:none'}"><div><label for="im_k${i}">Kode</label><input id="im_k${i}" name="k${i}" value="${k}"></div><div><label for="im_nm${i}">Nama divisi</label><input id="im_nm${i}" name="n${i}" value="${n}"></div><div><label for="im_p${i}">PIN divisi</label><input id="im_p${i}" name="p${i}" inputmode="numeric"></div></div></div>`}).join('')}
+ $('#mbox').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Impor dari DUK</h3><button class="btn sm" data-act="close">Batal</button></div><p>${list.length} pegawai terbaca${ada?` — ${ada} sudah ada (NIP sama) dan datanya akan diperbarui`:''}.</p><form id="fImp">${sek.map((s,i)=>{const g=guess(s),[k,n]=nb(s);return `<div class="card" style="margin-bottom:10px"><b>${esc(s)}</b> · ${list.filter(x=>x.sek===s).length} orang<label for="im_d${i}">Masukkan ke divisi</label><select id="im_d${i}" name="d${i}" data-imsek="${i}">${D.divisi.filter(d=>!d.admin).map(d=>`<option value="${esc(d.kode)}"${d.kode===g?' selected':''}>${esc(d.nama)} (${esc(d.kode)})</option>`).join('')}<option value="__new"${g==='__new'?' selected':''}>+ Buat divisi baru</option></select><div class="g3" id="im_n${i}" style="${g==='__new'?'':'display:none'}"><div><label for="im_k${i}">Kode</label><input id="im_k${i}" name="k${i}" value="${k}"></div><div><label for="im_nm${i}">Nama divisi</label><input id="im_nm${i}" name="n${i}" value="${n}"></div><div><label for="im_p${i}">PIN divisi</label><input id="im_p${i}" name="p${i}" inputmode="numeric"></div></div></div>`}).join('')}
  <div style="max-height:42vh;overflow:auto"><table class="stack"><thead><tr><th>Nama</th><th>NIP</th><th>Status</th><th>JK</th><th>TMT</th><th>Golongan</th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.nama)}<br><small>${esc(x.jabatan)}</small></td><td>${esc(x.nip)}</td><td>${esc(x.status)}${/PW/i.test(x.ket)?' Paruh Waktu':''}</td><td>${x.jk}</td><td>${tgl(x.tmt)}</td><td>${esc(x.pangkat||'-')}</td></tr>`).join('')}</tbody></table></div>
  <p class="note" style="margin-top:10px">Jenis kelamin dibaca dari digit ke-15 NIP. TMT: PNS dari NIP (TMT CPNS), PPPK dari TMT golongan di DUK. Semuanya bisa diubah per pegawai setelah impor, dan impor bisa diurungkan.</p><div class="row" style="margin-top:12px"><button class="btn pri" type="submit">Impor ${list.length} pegawai</button><button class="btn" type="button" data-act="close">Batal</button></div></form>`;
  $('#modal').classList.add('on')}
@@ -463,7 +469,7 @@ function rekapDoc(){
  const ak=cutiVis().filter(c=>AKTIF.includes(c.status)&&(c.mulai.startsWith(yr)||c.selesai.startsWith(yr))).sort((a,b)=>a.mulai<b.mulai?-1:1);
  const dn=ADM()?(fDiv?DIV(fDiv).nama:'Semua Divisi'):D.me.nama;const A=ADM()&&!fDiv?{nama:S.pej_nama,nip:S.pej_nip,jab:S.pej_jab}:ATS(ADM()?fDiv:D.me.kode);
  return wrapDoc('Rekap Cuti '+yr,kop()+`<h4>REKAPITULASI CUTI PEGAWAI TAHUN ${yr}<br>${esc(dn.toUpperCase())}</h4><br><table><tr><th style="width:5%">No</th><th>Nama / NIP</th>${ADM()?'<th>Divisi</th>':''}<th>N-2</th><th>N-1</th><th>N</th><th>Terpakai</th><th>Sisa</th><th>Cuti lain (hari)</th></tr>${pegList().map((p,i)=>{const h=hak(p,yr);return `<tr><td class="c">${i+1}</td><td>${esc(p.nama)}<br>NIP. ${esc(p.nip||'-')}</td>${ADM()?`<td>${esc(DIV(p.divisi).nama)}</td>`:''}<td class="c">${h.n2}</td><td class="c">${h.n1}</td><td class="c">${h.N}</td><td class="c">${h.used}</td><td class="c">${h.sisa}</td><td>${['CS','CM','CAP','CB','CLTN'].map(j=>{const v=lainDipakai(p.id,yr,j);return v?JENIS[j].replace('Cuti ','')+': '+v:''}).filter(Boolean).join('; ')||'-'}</td></tr>`}).join('')}</table><br>
- <h4>DAFTAR PELAKSANAAN CUTI</h4><table><tr><th style="width:5%">No</th><th>Nama</th><th>Jenis Cuti</th><th>Tanggal</th><th>Lama</th><th>Alamat Selama Cuti</th><th>Keterangan</th></tr>${ak.map((c,i)=>`<tr><td class="c">${i+1}</td><td>${esc(P(c.pid).nama)}</td><td>${JENIS[c.jenis]}</td><td>${tgl(c.mulai)} s.d. ${tgl(c.selesai)}</td><td class="c">${lamaTeks(c)}</td><td>${esc(c.alamat||'-')}</td><td>${c.selesai<TODAY?'Sudah dijalani':c.mulai<=TODAY?'Sedang cuti':'Rencana'} (${esc(c.status)})</td></tr>`).join('')||'<tr><td colspan="7" class="c">Tidak ada</td></tr>'}</table><br>
+ <h4>DAFTAR PELAKSANAAN CUTI</h4><table><tr><th style="width:5%">No</th><th>Nama</th><th>Jenis Cuti</th><th>Tanggal</th><th>Lama</th><th>Alamat Selama Cuti</th><th>Keterangan</th></tr>${ak.map((c,i)=>`<tr><td class="c">${i+1}</td><td>${esc(P(c.pid).nama)}</td><td>${JENIS[c.jenis]}</td><td>${tgl(c.mulai)} s.d. ${tgl(c.selesai)}</td><td class="c">${lamaTeks(c)}</td><td>${esc(c.alamat||'-')}</td><td>${c.selesai<TODAY?'Sudah dijalani':c.mulai<=TODAY?'Sedang cuti':'Rencana'} (${esc(c.status)}); verifikasi: ${verTeks(c)}</td></tr>`).join('')||'<tr><td colspan="7" class="c">Tidak ada</td></tr>'}</table><br>
  <table class="nb"><tr><td style="width:55%"></td><td>${esc(S.kota)}, ${tgl(TODAY)}<br>${ttd(A,esc(A.jab)+',')}</td></tr></table>`)}
 function showDoc(html,name){docCur={html,name};$('#mbox').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Pratinjau surat</h3><div class="row"><button class="btn pri" data-act="printDoc">Cetak</button><button class="btn" data-act="dlDoc">Unduh (.html)</button><button class="btn" data-act="close">Tutup</button></div></div><iframe id="pv" title="Pratinjau"></iframe><p class="note" style="margin-top:10px">Pilih kertas F4/Folio (215 × 330 mm) saat mencetak. File .html dapat dibuka dengan Microsoft Word bila perlu diedit.</p>`;$('#pv').srcdoc=html;$('#modal').classList.add('on')}
 function cetak(html){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Dialog cetak tidak dapat dibuka — gunakan Unduh lalu cetak dari file')}setTimeout(()=>f.remove(),60000)};f.srcdoc=html}
@@ -490,13 +496,14 @@ document.addEventListener('click',e=>{
   printDoc(){if(docCur)cetak(docCur.html)},
   dlDoc(){if(docCur)unduh(docCur.name,docCur.html,'text/html')},
   cetakRekap(){showDoc(rekapDoc(),'Rekap_Cuti_'+yr+'.html')},
-  csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=[['Nama','NIP','Divisi','Status','Jenis cuti','Mulai','Selesai','Lama','Alamat selama cuti','Status pengajuan']].concat(cutiVis().filter(c=>c.mulai.startsWith(yr)||c.selesai.startsWith(yr)).map(c=>{const p=P(c.pid);return[p.nama,p.nip,DIV(c.divisi).nama,p.status,JENIS[c.jenis],c.mulai,c.selesai,lamaTeks(c),c.alamat,c.status]}));unduh('Rekap_Cuti_'+yr+'.csv','﻿'+L.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')},
+  csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=[['Nama','NIP','Divisi','Status','Jenis cuti','Mulai','Selesai','Lama','Alamat selama cuti','Status pengajuan','Verifikasi']].concat(cutiVis().filter(c=>c.mulai.startsWith(yr)||c.selesai.startsWith(yr)).map(c=>{const p=P(c.pid);return[p.nama,p.nip,DIV(c.divisi).nama,p.status,JENIS[c.jenis],c.mulai,c.selesai,lamaTeks(c),c.alamat,c.status,verTeks(c)]}));unduh('Rekap_Cuti_'+yr+'.csv','﻿'+L.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')},
   calP(){const[y,m]=calM.split('-').map(Number);calM=iso(new Date(y,m-2,1)).slice(0,7);render()},
   calN(){const[y,m]=calM.split('-').map(Number);calM=iso(new Date(y,m,1)).slice(0,7);render()},
   addLib(){const t=$('#l_t').value,n=$('#l_n').value.trim(),k=$('#l_k').value;if(!t||!n){toast('Isi tanggal dan keterangan libur');return}write([{op:'put',ent:'Libur',rec:{t,n,k}}],'Libur ditambahkan: '+tgl(t))},
   delLib(){const t=b.dataset.t;const bawaan=DEF.some(d=>d[0]===t);write([bawaan?{op:'put',ent:'Libur',rec:{t,n:'',k:'HAPUS'}}:{op:'del',ent:'Libur',key:t}],'Tanggal libur dihapus dari kalender')},
   restLib(){write(D.lib.filter(x=>x.k==='HAPUS').map(x=>({op:'del',ent:'Libur',key:x.t})),'Tanggal bawaan dipulihkan')},
   noLogo(){write([{op:'put',ent:'Pengaturan',rec:{kunci:'logo',nilai:'""'}}],'Logo dihapus')},
+  lihatBelumVer(){fVer='belum';fStat='';go('daftar')},
   addDiv(){divModal('')},editDiv(){divModal(b.dataset.k)},
   delDiv(){const k=b.dataset.k;if(D.peg.some(p=>p.divisi===k)){toast('Pindahkan atau hapus dulu pegawai di divisi ini');return}write([{op:'del',ent:'Divisi',key:k}],'Divisi dihapus')},
   gantiPin(){const v=$('#v_pin').value.trim();if(v.length<4){toast('PIN minimal 4 karakter');return}const me=clone(D.divisi.find(d=>d.kode===D.me.kode));me.pin=v;me.admin=me.admin?'TRUE':'FALSE';write([{op:'put',ent:'Divisi',rec:me}],null,{noUndo:true}).then(()=>{if(!lastErr){SES.pin=v;ls.set('cutiSesi',SES);toast('PIN diganti. Gunakan PIN baru saat masuk berikutnya.')}})},
@@ -517,6 +524,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.s==='hk')later('rhk',render,1000);
  if(t.classList.contains('stSel')){write([{op:'put',ent:'Cuti',rec:Object.assign(clone(D.cuti.find(x=>x.id===t.dataset.id)),{status:t.value})}],'Status diubah: '+t.value)}
  if(t.id==='f_y'||t.id==='r_y'){yr=+t.value;render()}
+ if(t.id==='f_v'){fVer=t.value;render()}
+ if(t.dataset.ver&&ADM()){const c=clone(D.cuti.find(x=>x.id===t.dataset.id));c.verif=Object.assign({},c.verif||{});const v=VER.find(x=>x[0]===t.dataset.ver);if(t.checked)c.verif[v[0]]={t:TODAY,o:D.me.kode};else delete c.verif[v[0]];write([{op:'put',ent:'Cuti',rec:c}],`${v[2]}: ${t.checked?'terverifikasi':'centang dibatalkan'}`)}
  if(t.id==='f_p'){fPeg=t.value;render()}if(t.id==='f_s'){fStat=t.value;render()}if(t.id==='f_d'){fDiv=t.value;fPeg='';render()}
  if(t.id==='s_logo'&&t.files[0])kecilkanLogo(t.files[0]).then(u=>write([{op:'put',ent:'Pengaturan',rec:{kunci:'logo',nilai:JSON.stringify(u)}}],'Logo disimpan')).catch(()=>toast('Gambar logo tidak dapat dibaca'))});
 document.addEventListener('submit',e=>{e.preventDefault();
@@ -525,7 +534,7 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='fImp'){impSubmit(e.target);return}
  if(e.target.id!=='fAju')return;const f=readF();const r=cek(f,editId);if(r.E.length){upd();return}
  const p=P(f.pid);const rec={id:editId||uid(),divisi:p.divisi,pid:f.pid,jenis:f.jenis,mulai:f.mulai,selesai:f.selesai,alasan:f.alasan.trim(),alamat:f.alamat.trim(),telp:f.telp.trim(),status:f.status,tglAju:f.tglAju||TODAY,nomor:f.nomor.trim()};
- const was=editId;if(was)Object.assign(rec,{oleh:(D.cuti.find(x=>x.id===was)||{}).oleh||''});
+ const was=editId;if(was){const o=D.cuti.find(x=>x.id===was)||{};Object.assign(rec,{oleh:o.oleh||'',verif:o.verif||{}})}else rec.verif={};
  draft={};ls.set('cutiDraft',draft);editId=null;tab='daftar';
  write([{op:'put',ent:'Cuti',rec}],was?'Perubahan pengajuan disimpan':`${JENIS[rec.jenis]} ${p.nama} dicatat (${r.hk} hari kerja)`);try{history.replaceState(null,'',location.pathname+location.search+'#daftar')}catch(x){}window.scrollTo(0,0)});
 

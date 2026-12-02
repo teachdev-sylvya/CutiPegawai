@@ -9,7 +9,7 @@
 const SHEETS = {
   Divisi:     ['kode', 'nama', 'pin', 'admin', 'atasan_nama', 'atasan_nip', 'atasan_jab'],
   Pegawai:    ['id', 'divisi', 'nama', 'nip', 'pangkat', 'jabatan', 'status', 'jk', 'tmt', 'unit', 'telp', 'saldo', 'komp', 'diubah'],
-  Cuti:       ['id', 'divisi', 'pid', 'jenis', 'mulai', 'selesai', 'alasan', 'alamat', 'telp', 'status', 'tglAju', 'nomor', 'oleh', 'diubah'],
+  Cuti:       ['id', 'divisi', 'pid', 'jenis', 'mulai', 'selesai', 'alasan', 'alamat', 'telp', 'status', 'tglAju', 'nomor', 'oleh', 'diubah', 'verif'],
   Libur:      ['t', 'n', 'k'],
   Pengaturan: ['kunci', 'nilai']
 };
@@ -53,7 +53,7 @@ function handle(q) {
       ok: true, me: pub(me),
       divisi: rows('Divisi').map(pub),
       peg: rows('Pegawai').filter(function (p) { return adm || p.divisi === me.kode; }).map(parsePeg),
-      cuti: rows('Cuti').filter(function (c) { return adm || c.divisi === me.kode; }).map(clean),
+      cuti: rows('Cuti').filter(function (c) { return adm || c.divisi === me.kode; }).map(parseCuti),
       libur: rows('Libur').map(clean),
       set: rows('Pengaturan').map(clean)
     };
@@ -78,7 +78,7 @@ function apply(me, adm, o) {
     if (!adm) throw new Error('Hanya Admin Utama yang dapat mengubah kalender libur dan pengaturan sekolah.');
   } else if (n === 'Divisi') {
     if (!adm && key !== me.kode) throw new Error('Tidak boleh mengubah divisi lain.');
-    if (o.op === 'del' && (!adm || key === me.kode)) throw new Error('Divisi ini tidak dapat dihapus.');
+    if (o.op === 'del' && (!adm || key === me.kode || key === 'ADMIN')) throw new Error('Divisi/akun ini tidak dapat dihapus.');
   } else if (!adm) {
     if (old && old.divisi !== me.kode) throw new Error('Data milik divisi lain.');
     if (o.op === 'put' && String(o.rec.divisi) !== me.kode) throw new Error('Data harus milik divisi Anda.');
@@ -91,10 +91,14 @@ function apply(me, adm, o) {
     if (!adm) r.admin = old ? old.admin : 'FALSE';
     r.admin = String(r.admin).toUpperCase() === 'TRUE' ? 'TRUE' : 'FALSE';
     if (old && old.kode === me.kode && adm) r.admin = 'TRUE';
+    if (key === 'ADMIN' && me.kode !== 'ADMIN') { r.admin = 'TRUE'; r.pin = old ? old.pin : r.pin; }
   }
   if (n === 'Pegawai') { r.saldo = JSON.stringify(r.saldo || {}); r.komp = JSON.stringify(r.komp || {}); }
   if (n === 'Pegawai' || n === 'Cuti') r.diubah = new Date().toISOString();
-  if (n === 'Cuti') r.oleh = me.kode;
+  if (n === 'Cuti') {
+    r.oleh = old && old.oleh ? old.oleh : me.kode;
+    r.verif = adm ? (typeof r.verif === 'string' ? r.verif : JSON.stringify(r.verif || {})) : (old ? old.verif : '{}');
+  }
   const h = SHEETS[n];
   const sh = sheet(n);
   const row = old ? old._row : sh.getLastRow() + 1;
@@ -122,6 +126,7 @@ function rows(n) {
   }).filter(function (o) { return o[h[0]] !== ''; });
 }
 function find(n, key) { return rows(n).filter(function (o) { return o[SHEETS[n][0]] === key; })[0]; }
+function parseCuti(c) { const o = clean(c); try { o.verif = JSON.parse(o.verif || '{}'); } catch (e) { o.verif = {}; } return o; }
 function clean(o) { const r = Object.assign({}, o); delete r._row; return r; }
 function pub(d) { return { kode: d.kode, nama: d.nama, admin: String(d.admin).toUpperCase() === 'TRUE', atasan_nama: d.atasan_nama, atasan_nip: d.atasan_nip, atasan_jab: d.atasan_jab }; }
 function parsePeg(p) {
